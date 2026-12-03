@@ -6,9 +6,9 @@ use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\TareaController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LoginController::class, 'show'])->name('login');
+Route::get('/', [LoginController::class, 'show'])->middleware('guest')->name('login');
 
-Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
+Route::post('/login', [LoginController::class, 'authenticate'])->middleware('guest')->name('login.authenticate');
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
