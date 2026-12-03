@@ -42,41 +42,71 @@
     @endif
 
     <section class="sw-card sw-list-card">
+        <div class="sw-list-toolbar">
+            <div class="sw-list-meta">
+                <span class="sw-list-count">{{ $tareas->total() }} registros</span>
+            </div>
+        </div>
+
         <div class="sw-table-wrap sw-list-table-wrap">
             <table class="sw-table">
                 <thead>
                     <tr>
-                        <th>Título</th>
-                        <th>Instalación</th>
+                        <th>Tarea</th>
                         <th>Tipo</th>
                         <th>Responsable</th>
                         <th>Programada para</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
+                        <th class="sw-text-center">Estado</th>
+                        <th class="sw-text-center sw-table-sticky-col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($tareas as $tarea)
+                        @php
+                            $etiquetaEstado = $estados[$tarea->estado] ?? $tarea->estado;
+
+                            $datosEditar = new \Illuminate\View\ComponentAttributeBag([
+                                'data-action' => route('tareas.update', $tarea),
+                                'data-id' => $tarea->id,
+                                'data-titulo' => $tarea->titulo,
+                                'data-descripcion' => $tarea->descripcion,
+                                'data-instalacion-id' => $tarea->instalacion_id,
+                                'data-tipo-tarea-id' => $tarea->tipo_tarea_id,
+                                'data-asignada-a' => $tarea->asignada_a_user_id,
+                                'data-programada-para' => $tarea->programada_para?->format('Y-m-d\TH:i'),
+                                'data-estado' => $tarea->estado,
+                            ]);
+
+                            $datosEliminar = new \Illuminate\View\ComponentAttributeBag([
+                                'data-action' => route('tareas.destroy', $tarea),
+                                'data-nombre' => $tarea->titulo,
+                            ]);
+                        @endphp
                         <tr>
                             <td>
-                                {{ $tarea->titulo }}
-                                @if ($tarea->descripcion)
-                                    <small class="sw-hint">{{ $tarea->descripcion }}</small>
-                                @endif
+                                <div class="sw-text-stack">
+                                    <span class="sw-table-title">{{ $tarea->titulo }}</span>
+                                    <span class="sw-table-subtitle">{{ $tarea->instalacion->nombre }}</span>
+                                </div>
                             </td>
-                            <td>{{ $tarea->instalacion->nombre }}</td>
                             <td>{{ $tarea->tipoTarea->nombre }}</td>
                             <td>{{ $tarea->responsable?->nombre ?? 'Sin asignar' }}</td>
-                            <td>{{ $tarea->programada_para?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td>
-                                <span class="sw-badge {{ $coloresEstado[$tarea->estado] ?? 'sw-badge-info' }}">
-                                    {{ $estados[$tarea->estado] ?? $tarea->estado }}
-                                </span>
-                                @if ($tarea->realizada_en)
-                                    <small class="sw-hint">{{ $tarea->realizada_en->format('d/m/Y H:i') }}</small>
-                                @endif
+                                <div class="sw-text-stack">
+                                    <span>{{ $tarea->programada_para?->format('d/m/Y H:i') ?? '—' }}</span>
+                                    @if ($tarea->realizada_en)
+                                        <span class="sw-table-subtitle">Realizada {{ $tarea->realizada_en->format('d/m/Y H:i') }}</span>
+                                    @endif
+                                </div>
                             </td>
-                            <td>
+                            <td class="sw-text-center">
+                                <span class="sw-badge sw-badge-collapsible {{ $coloresEstado[$tarea->estado] ?? 'sw-badge-info' }}"
+                                      title="{{ $etiquetaEstado }}">
+                                    <i class="fa-solid fa-circle" aria-hidden="true"></i>
+                                    <span class="sw-badge-label">{{ $etiquetaEstado }}</span>
+                                </span>
+                            </td>
+                            <td class="sw-text-center sw-table-sticky-col">
                                 <div class="sw-table-actions">
                                     @isset($siguienteEstado[$tarea->estado])
                                         @php($accion = $siguienteEstado[$tarea->estado])
@@ -84,45 +114,69 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="estado" value="{{ $accion['estado'] }}">
-                                            <button type="submit" class="sw-bico"
+                                            <button type="submit" class="sw-bico sw-bico-info"
                                                     title="{{ $accion['etiqueta'] }}" aria-label="{{ $accion['etiqueta'] }}">
                                                 <i class="fa-solid {{ $accion['icono'] }}"></i>
                                             </button>
                                         </form>
                                     @endisset
-                                    <button type="button" class="sw-bico" title="Editar" aria-label="Editar"
-                                            data-action="{{ route('tareas.update', $tarea) }}"
-                                            data-id="{{ $tarea->id }}"
-                                            data-titulo="{{ $tarea->titulo }}"
-                                            data-descripcion="{{ $tarea->descripcion }}"
-                                            data-instalacion-id="{{ $tarea->instalacion_id }}"
-                                            data-tipo-tarea-id="{{ $tarea->tipo_tarea_id }}"
-                                            data-asignada-a="{{ $tarea->asignada_a_user_id }}"
-                                            data-programada-para="{{ $tarea->programada_para?->format('Y-m-d\TH:i') }}"
-                                            data-estado="{{ $tarea->estado }}"
+                                    <button type="button" class="sw-bico sw-bico-edit sw-bico-hide-compact"
+                                            title="Editar" aria-label="Editar"
+                                            {{ $datosEditar }}
                                             onclick="abrirEditarTarea(this)">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <button type="button" class="sw-bico" title="Eliminar" aria-label="Eliminar"
-                                            data-action="{{ route('tareas.destroy', $tarea) }}"
-                                            data-nombre="{{ $tarea->titulo }}"
+                                    <button type="button" class="sw-bico sw-bico-delete sw-bico-hide-compact"
+                                            title="Eliminar" aria-label="Eliminar"
+                                            {{ $datosEliminar }}
                                             onclick="abrirEliminarTarea(this)">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
+
+                                    {{-- Por debajo de 1200px Editar y Eliminar pasan a este menú --}}
+                                    <div class="sw-row-menu sw-row-menu-compact-only">
+                                        <button type="button" class="sw-bico sw-row-menu-trigger"
+                                                title="Más acciones" aria-label="Más acciones"
+                                                aria-haspopup="true" aria-expanded="false"
+                                                onclick="swToggleRowMenu(this)">
+                                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                                        </button>
+                                        <div class="sw-row-menu-dropdown">
+                                            <button type="button" class="sw-row-menu-item sw-row-menu-compact-only"
+                                                    {{ $datosEditar }}
+                                                    onclick="abrirEditarTarea(this)">
+                                                <i class="fa-solid fa-pen"></i>
+                                                <span>Editar</span>
+                                            </button>
+                                            <button type="button" class="sw-row-menu-item sw-row-menu-compact-only"
+                                                    {{ $datosEliminar }}
+                                                    onclick="abrirEliminarTarea(this)">
+                                                <i class="fa-solid fa-trash"></i>
+                                                <span>Eliminar</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">No hay tareas registradas.</td>
+                            <td colspan="6">
+                                <span class="sw-empty-state">
+                                    <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                                    No hay tareas registradas.
+                                </span>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </section>
 
-    {{ $tareas->links() }}
+        <div class="sw-list-pagination">
+            {{ $tareas->links() }}
+        </div>
+    </section>
 
     @include('tareas.partials.crear-modal')
     @include('tareas.partials.editar-modal')
@@ -131,19 +185,21 @@
     @push('scripts')
         <script>
             function abrirEditarTarea(btn) {
+                swCloseAllRowMenus();
                 document.getElementById('editarTareaForm').action = btn.dataset.action;
                 document.getElementById('edit_tarea_id').value = btn.dataset.id;
-                document.getElementById('edit_tarea_titulo').value = btn.dataset.titulo;
-                document.getElementById('edit_tarea_descripcion').value = btn.dataset.descripcion;
+                document.getElementById('edit_tarea_titulo').value = btn.dataset.titulo || '';
+                document.getElementById('edit_tarea_descripcion').value = btn.dataset.descripcion || '';
                 document.getElementById('edit_tarea_instalacion_id').value = btn.dataset.instalacionId;
                 document.getElementById('edit_tarea_tipo_tarea_id').value = btn.dataset.tipoTareaId;
-                document.getElementById('edit_tarea_asignada_a').value = btn.dataset.asignadaA;
-                document.getElementById('edit_tarea_programada_para').value = btn.dataset.programadaPara;
+                document.getElementById('edit_tarea_asignada_a').value = btn.dataset.asignadaA || '';
+                document.getElementById('edit_tarea_programada_para').value = btn.dataset.programadaPara || '';
                 document.getElementById('edit_tarea_estado').value = btn.dataset.estado;
                 swOpenModal('editarTarea');
             }
 
             function abrirEliminarTarea(btn) {
+                swCloseAllRowMenus();
                 document.getElementById('eliminarTareaForm').action = btn.dataset.action;
                 document.getElementById('eliminarTareaNombre').textContent = btn.dataset.nombre;
                 swOpenModal('eliminarTarea');

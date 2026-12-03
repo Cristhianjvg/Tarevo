@@ -37,63 +37,71 @@
                 @enderror @endif
             </div>
 
-            <div class="sw-field">
-                <label class="sw-label" for="edit_tarea_instalacion_id">Instalación</label>
-                <select class="sw-select @if ($reopenEdit) @error('instalacion_id') sw-error @enderror @endif" id="edit_tarea_instalacion_id" name="instalacion_id" required>
-                    <option value="">Selecciona una instalación</option>
-                    @foreach ($instalaciones as $instalacion)
-                        <option value="{{ $instalacion->id }}" @selected($reopenEdit && old('instalacion_id') == $instalacion->id)>{{ $instalacion->nombre }}</option>
-                    @endforeach
-                </select>
-                @if ($reopenEdit) @error('instalacion_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_tarea_tipo_tarea_id">Tipo de tarea</label>
-                <select class="sw-select @if ($reopenEdit) @error('tipo_tarea_id') sw-error @enderror @endif" id="edit_tarea_tipo_tarea_id" name="tipo_tarea_id" required>
-                    <option value="">Selecciona un tipo</option>
-                    @foreach ($tiposTarea as $tipo)
-                        <option value="{{ $tipo->id }}" @selected($reopenEdit && old('tipo_tarea_id') == $tipo->id)>{{ $tipo->nombre }}</option>
-                    @endforeach
-                </select>
-                @if ($reopenEdit) @error('tipo_tarea_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_tarea_asignada_a">Responsable</label>
-                <select class="sw-select @if ($reopenEdit) @error('asignada_a_user_id') sw-error @enderror @endif" id="edit_tarea_asignada_a" name="asignada_a_user_id" required>
-                    <option value="">Selecciona un responsable</option>
-                    @foreach ($responsables as $responsable)
-                        <option value="{{ $responsable->id }}" @selected($reopenEdit && old('asignada_a_user_id') == $responsable->id)>{{ $responsable->nombre }}</option>
-                    @endforeach
-                </select>
-                @if ($reopenEdit) @error('asignada_a_user_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_tarea_programada_para">Fecha y hora programada</label>
-                <input class="sw-input @if ($reopenEdit) @error('programada_para') sw-error @enderror @endif" id="edit_tarea_programada_para" name="programada_para" type="datetime-local" value="{{ $reopenEdit ? old('programada_para') : '' }}">
-                @if ($reopenEdit) @error('programada_para')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_tarea_estado">Estado</label>
-                <select class="sw-select @if ($reopenEdit) @error('estado') sw-error @enderror @endif" id="edit_tarea_estado" name="estado" required>
-                    @foreach (\App\Models\Tarea::ESTADOS as $valor => $etiqueta)
-                        <option value="{{ $valor }}" @selected($reopenEdit && old('estado') === $valor)>{{ $etiqueta }}</option>
-                    @endforeach
-                </select>
-                @if ($reopenEdit) @error('estado')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
+            <div class="sw-row">
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_instalacion_id">Instalación</label>
+                        <select class="sw-select @if ($reopenEdit) @error('instalacion_id') sw-error @enderror @endif" id="edit_tarea_instalacion_id" name="instalacion_id" required>
+                            <option value="">Selecciona una instalación</option>
+                            @foreach ($instalaciones as $instalacion)
+                                <option value="{{ $instalacion->id }}" @selected($reopenEdit && old('instalacion_id') == $instalacion->id)>{{ $instalacion->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @if ($reopenEdit) @error('instalacion_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_tipo_tarea_id">Tipo de tarea</label>
+                        <select class="sw-select @if ($reopenEdit) @error('tipo_tarea_id') sw-error @enderror @endif" id="edit_tarea_tipo_tarea_id" name="tipo_tarea_id" required>
+                            <option value="">Selecciona un tipo</option>
+                            @foreach ($tiposTarea as $tipo)
+                                <option value="{{ $tipo->id }}" @selected($reopenEdit && old('tipo_tarea_id') == $tipo->id)>{{ $tipo->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @if ($reopenEdit) @error('tipo_tarea_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_asignada_a">Responsable</label>
+                        <select class="sw-select @if ($reopenEdit) @error('asignada_a_user_id') sw-error @enderror @endif" id="edit_tarea_asignada_a" name="asignada_a_user_id" required>
+                            <option value="">Selecciona un responsable</option>
+                            @foreach ($responsables as $responsable)
+                                <option value="{{ $responsable->id }}" @selected($reopenEdit && old('asignada_a_user_id') == $responsable->id)>{{ $responsable->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @if ($reopenEdit) @error('asignada_a_user_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_programada_para">Fecha y hora programada</label>
+                        <input class="sw-input @if ($reopenEdit) @error('programada_para') sw-error @enderror @endif" id="edit_tarea_programada_para" name="programada_para" type="datetime-local" value="{{ $reopenEdit ? old('programada_para') : '' }}">
+                        @if ($reopenEdit) @error('programada_para')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_estado">Estado</label>
+                        <select class="sw-select @if ($reopenEdit) @error('estado') sw-error @enderror @endif" id="edit_tarea_estado" name="estado" required>
+                            @foreach (\App\Models\Tarea::ESTADOS as $valor => $etiqueta)
+                                <option value="{{ $valor }}" @selected($reopenEdit && old('estado') === $valor)>{{ $etiqueta }}</option>
+                            @endforeach
+                        </select>
+                        @if ($reopenEdit) @error('estado')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
             </div>
 
             <div class="sw-form-actions">

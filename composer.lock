@@ -3273,16 +3273,16 @@
         },
         {
             "name": "soffiweb/soffi-ui",
-            "version": "v1.2.1",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Soffiweb/soffi-ui.git",
-                "reference": "a30d0e37869affe3676db7ab38ba409752e1c5a9"
+                "reference": "e468541f4c771ae86bfce931050884b1ce7a760e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Soffiweb/soffi-ui/zipball/a30d0e37869affe3676db7ab38ba409752e1c5a9",
-                "reference": "a30d0e37869affe3676db7ab38ba409752e1c5a9",
+                "url": "https://api.github.com/repos/Soffiweb/soffi-ui/zipball/e468541f4c771ae86bfce931050884b1ce7a760e",
+                "reference": "e468541f4c771ae86bfce931050884b1ce7a760e",
                 "shasum": ""
             },
             "require": {
@@ -3319,6 +3319,9 @@
                 ],
                 "test": [
                     "phpunit --configuration phpunit.xml.dist"
+                "check-skills": [
+                    "php scripts/check-skills.php"
+                ],
                 ]
             },
             "license": [
@@ -3333,10 +3336,10 @@
                 "soffiweb"
             ],
             "support": {
-                "source": "https://github.com/Soffiweb/soffi-ui/tree/v1.2.1",
+                "source": "https://github.com/Soffiweb/soffi-ui/tree/v1.3.0",
                 "issues": "https://github.com/Soffiweb/soffi-ui/issues"
             },
-            "time": "2026-11-09T20:50:05+00:00"
+            "time": "2026-11-17T22:58:21+00:00"
         },
         {
             "name": "symfony/clock",
@@ -10133,5 +10136,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

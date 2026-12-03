@@ -30,51 +30,58 @@
                 @enderror
             </div>
 
-            <div class="sw-field">
-                <label class="sw-label" for="tarea_instalacion_id">Instalación</label>
-                <select class="sw-select @error('instalacion_id') sw-error @enderror" id="tarea_instalacion_id" name="instalacion_id" required>
-                    <option value="">Selecciona una instalación</option>
-                    @foreach ($instalaciones as $instalacion)
-                        <option value="{{ $instalacion->id }}" @selected(old('instalacion_id') == $instalacion->id)>{{ $instalacion->nombre }}</option>
-                    @endforeach
-                </select>
-                @error('instalacion_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="tarea_tipo_tarea_id">Tipo de tarea</label>
-                <select class="sw-select @error('tipo_tarea_id') sw-error @enderror" id="tarea_tipo_tarea_id" name="tipo_tarea_id" required>
-                    <option value="">Selecciona un tipo</option>
-                    @foreach ($tiposTarea as $tipo)
-                        <option value="{{ $tipo->id }}" @selected(old('tipo_tarea_id') == $tipo->id)>{{ $tipo->nombre }}</option>
-                    @endforeach
-                </select>
-                @error('tipo_tarea_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="tarea_asignada_a">Responsable</label>
-                <select class="sw-select @error('asignada_a_user_id') sw-error @enderror" id="tarea_asignada_a" name="asignada_a_user_id" required>
-                    <option value="">Selecciona un responsable</option>
-                    @foreach ($responsables as $responsable)
-                        <option value="{{ $responsable->id }}" @selected(old('asignada_a_user_id') == $responsable->id)>{{ $responsable->nombre }}</option>
-                    @endforeach
-                </select>
-                @error('asignada_a_user_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="tarea_programada_para">Fecha y hora programada</label>
-                <input class="sw-input @error('programada_para') sw-error @enderror" id="tarea_programada_para" name="programada_para" type="datetime-local" value="{{ old('programada_para') }}">
-                @error('programada_para')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
+            <div class="sw-row">
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_instalacion_id">Instalación</label>
+                        <select class="sw-select @error('instalacion_id') sw-error @enderror" id="tarea_instalacion_id" name="instalacion_id" required>
+                            <option value="">Selecciona una instalación</option>
+                            @foreach ($instalaciones as $instalacion)
+                                <option value="{{ $instalacion->id }}" @selected(old('instalacion_id') == $instalacion->id)>{{ $instalacion->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @error('instalacion_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_tipo_tarea_id">Tipo de tarea</label>
+                        <select class="sw-select @error('tipo_tarea_id') sw-error @enderror" id="tarea_tipo_tarea_id" name="tipo_tarea_id" required>
+                            <option value="">Selecciona un tipo</option>
+                            @foreach ($tiposTarea as $tipo)
+                                <option value="{{ $tipo->id }}" @selected(old('tipo_tarea_id') == $tipo->id)>{{ $tipo->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @error('tipo_tarea_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_asignada_a">Responsable</label>
+                        <select class="sw-select @error('asignada_a_user_id') sw-error @enderror" id="tarea_asignada_a" name="asignada_a_user_id" required>
+                            <option value="">Selecciona un responsable</option>
+                            @foreach ($responsables as $responsable)
+                                <option value="{{ $responsable->id }}" @selected(old('asignada_a_user_id') == $responsable->id)>{{ $responsable->nombre }}</option>
+                            @endforeach
+                        </select>
+                        @error('asignada_a_user_id')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_programada_para">Fecha y hora programada</label>
+                        <input class="sw-input @error('programada_para') sw-error @enderror" id="tarea_programada_para" name="programada_para" type="datetime-local" value="{{ old('programada_para') }}">
+                        @error('programada_para')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
             </div>
 
             <div class="sw-form-actions">

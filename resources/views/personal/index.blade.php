@@ -28,31 +28,42 @@
     @endif
 
     <section class="sw-card sw-list-card">
+        <div class="sw-list-toolbar">
+            <div class="sw-list-meta">
+                <span class="sw-list-count">{{ $personal->total() }} registros</span>
+            </div>
+        </div>
+
         <div class="sw-table-wrap sw-list-table-wrap">
             <table class="sw-table">
                 <thead>
                     <tr>
                         <th>Nombre</th>
-                        <th>Usuario</th>
                         <th>Correo</th>
                         <th>Rol</th>
-                        <th>Acciones</th>
+                        <th class="sw-text-center sw-table-sticky-col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($personal as $persona)
                         <tr>
-                            <td>{{ $persona->nombre }}</td>
-                            <td>{{ $persona->username }}</td>
-                            <td>{{ $persona->email }}</td>
+                            <td>
+                                <div class="sw-text-stack">
+                                    <span class="sw-table-title">{{ $persona->nombre }}</span>
+                                    <span class="sw-table-subtitle">{{ $persona->username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="sw-text-ellipsis" title="{{ $persona->email }}">{{ $persona->email }}</span>
+                            </td>
                             <td>
                                 @foreach ($persona->roles as $rol)
                                     <span class="sw-badge sw-badge-info">{{ $rol->nombre }}</span>
                                 @endforeach
                             </td>
-                            <td>
+                            <td class="sw-text-center sw-table-sticky-col">
                                 <div class="sw-table-actions">
-                                    <button type="button" class="sw-bico" title="Editar" aria-label="Editar"
+                                    <button type="button" class="sw-bico sw-bico-edit" title="Editar" aria-label="Editar"
                                             data-action="{{ route('personal.update', $persona) }}"
                                             data-id="{{ $persona->id }}"
                                             data-nombre="{{ $persona->nombre }}"
@@ -63,7 +74,7 @@
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                     @if ($persona->id !== auth()->id())
-                                        <button type="button" class="sw-bico" title="Eliminar" aria-label="Eliminar"
+                                        <button type="button" class="sw-bico sw-bico-delete" title="Eliminar" aria-label="Eliminar"
                                                 data-action="{{ route('personal.destroy', $persona) }}"
                                                 data-nombre="{{ $persona->nombre }}"
                                                 onclick="abrirEliminarPersonal(this)">
@@ -75,15 +86,23 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">No hay personal registrado.</td>
+                            <td colspan="4">
+                                <span class="sw-empty-state">
+                                    <i class="fa-solid fa-users" aria-hidden="true"></i>
+                                    No hay personal registrado.
+                                </span>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+
+        <div class="sw-list-pagination">
+            {{ $personal->links() }}
+        </div>
     </section>
 
-    {{ $personal->links() }}
 <div class="sw-modal-backdrop" id="crearPersonal">
     <div class="sw-modal sw-modal-lg"
          role="dialog"

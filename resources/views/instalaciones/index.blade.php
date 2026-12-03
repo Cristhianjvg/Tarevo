@@ -26,27 +26,40 @@
     @endif
 
     <section class="sw-card sw-list-card">
+        <div class="sw-list-toolbar">
+            <div class="sw-list-meta">
+                <span class="sw-list-count">{{ $instalaciones->total() }} registros</span>
+            </div>
+        </div>
+
         <div class="sw-table-wrap sw-list-table-wrap">
             <table class="sw-table">
                 <thead>
                     <tr>
-                        <th>Nombre</th>
-                        <th>Dirección</th>
+                        <th>Instalación</th>
                         <th>Responsable</th>
                         <th>Descripción</th>
-                        <th>Acciones</th>
+                        <th class="sw-text-center sw-table-sticky-col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($instalaciones as $instalacion)
                         <tr>
-                            <td>{{ $instalacion->nombre }}</td>
-                            <td>{{ $instalacion->direccion ?? '—' }}</td>
-                            <td>{{ $instalacion->responsable->nombre }}</td>
-                            <td>{{ $instalacion->descripcion ?? '—' }}</td>
                             <td>
+                                <div class="sw-text-stack">
+                                    <span class="sw-table-title">{{ $instalacion->nombre }}</span>
+                                    @if ($instalacion->direccion)
+                                        <span class="sw-table-subtitle">{{ $instalacion->direccion }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>{{ $instalacion->responsable->nombre }}</td>
+                            <td>
+                                <span class="sw-text-ellipsis" title="{{ $instalacion->descripcion }}">{{ $instalacion->descripcion ?? '—' }}</span>
+                            </td>
+                            <td class="sw-text-center sw-table-sticky-col">
                                 <div class="sw-table-actions">
-                                    <button type="button" class="sw-bico" title="Editar" aria-label="Editar"
+                                    <button type="button" class="sw-bico sw-bico-edit" title="Editar" aria-label="Editar"
                                             data-action="{{ route('instalaciones.update', $instalacion) }}"
                                             data-id="{{ $instalacion->id }}"
                                             data-nombre="{{ $instalacion->nombre }}"
@@ -56,7 +69,7 @@
                                             onclick="abrirEditarInstalacion(this)">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    <button type="button" class="sw-bico" title="Eliminar" aria-label="Eliminar"
+                                    <button type="button" class="sw-bico sw-bico-delete" title="Eliminar" aria-label="Eliminar"
                                             data-action="{{ route('instalaciones.destroy', $instalacion) }}"
                                             data-nombre="{{ $instalacion->nombre }}"
                                             onclick="abrirEliminarInstalacion(this)">
@@ -67,15 +80,22 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5">No hay instalaciones registradas.</td>
+                            <td colspan="4">
+                                <span class="sw-empty-state">
+                                    <i class="fa-solid fa-building" aria-hidden="true"></i>
+                                    No hay instalaciones registradas.
+                                </span>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </section>
 
-    {{ $instalaciones->links() }}
+        <div class="sw-list-pagination">
+            {{ $instalaciones->links() }}
+        </div>
+    </section>
 
     @include('instalaciones.partials.crear-modal')
     @include('instalaciones.partials.editar-modal')

@@ -60,11 +60,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name') }} — @yield('title')</title>
 
-    {{-- Anti-flicker: aplica el tema guardado antes del primer paint --}}
+    {{-- Anti-flicker: aplica el tema y el sidebar contraído antes del primer paint --}}
     <script>
         (function () {
-            var t = localStorage.getItem('theme');
-            if (t) document.documentElement.dataset.theme = t;
+            try {
+                var t = localStorage.getItem('theme');
+                if (t) document.documentElement.dataset.theme = t;
+                if (localStorage.getItem('swSidebarCollapsed') === '1') {
+                    document.documentElement.classList.add('sw-sidebar-collapsed');
+                }
+            } catch (e) {}
         })();
     </script>
 
