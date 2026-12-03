@@ -87,7 +87,7 @@
             <div class="sw-field">
                 <label class="sw-label" for="edit_tarea_estado">Estado</label>
                 <select class="sw-select @if ($reopenEdit) @error('estado') sw-error @enderror @endif" id="edit_tarea_estado" name="estado" required>
-                    @foreach (['pendiente' => 'Pendiente', 'en_progreso' => 'En progreso', 'completada' => 'Completada', 'cancelada' => 'Cancelada'] as $valor => $etiqueta)
+                    @foreach (\App\Models\Tarea::ESTADOS as $valor => $etiqueta)
                         <option value="{{ $valor }}" @selected($reopenEdit && old('estado') === $valor)>{{ $etiqueta }}</option>
                     @endforeach
                 </select>

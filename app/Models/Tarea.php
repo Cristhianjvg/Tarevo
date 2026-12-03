@@ -21,6 +21,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Tarea extends Model
 {
+    /**
+     * @var array<string, string>
+     */
+    public const ESTADOS = [
+        'pendiente' => 'Pendiente',
+        'en_progreso' => 'En progreso',
+        'completada' => 'Completada',
+        'cancelada' => 'Cancelada',
+    ];
+
     protected $table = 'tareas';
 
     protected function casts(): array

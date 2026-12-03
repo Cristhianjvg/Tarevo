@@ -35,4 +35,5 @@ Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'destroy'
 Route::get('/tarea', [TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
 Route::post('/tarea', [TareaController::class, 'store'])->middleware('auth')->name('tareas.store');
 Route::put('/tarea/{tarea}', [TareaController::class, 'update'])->middleware('auth')->name('tareas.update');
+Route::patch('/tarea/{tarea}/estado', [TareaController::class, 'cambiarEstado'])->middleware('auth')->name('tareas.estado');
 Route::delete('/tarea/{tarea}', [TareaController::class, 'destroy'])->middleware('auth')->name('tareas.destroy');

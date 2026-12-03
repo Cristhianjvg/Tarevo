@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -43,11 +44,25 @@ class TareaController extends Controller
     public function update(Request $request, Tarea $tarea): RedirectResponse
     {
         $datos = $this->validarTarea($request, true);
-        $datos['realizada_en'] = $datos['estado'] === 'completada' ? ($tarea->realizada_en ?? now()) : null;
+        $datos['realizada_en'] = $this->fechaDeRealizacion($tarea, $datos['estado']);
 
         $tarea->update($datos);
 
         return redirect()->route('tareas.index')->with('success', 'Tarea actualizada exitosamente.');
+    }
+
+    public function cambiarEstado(Request $request, Tarea $tarea): RedirectResponse
+    {
+        $estado = $request->validate([
+            'estado' => ['required', Rule::in(array_keys(Tarea::ESTADOS))],
+        ])['estado'];
+
+        $tarea->update([
+            'estado' => $estado,
+            'realizada_en' => $this->fechaDeRealizacion($tarea, $estado),
+        ]);
+
+        return back()->with('success', "Tarea «{$tarea->titulo}» marcada como ".mb_strtolower(Tarea::ESTADOS[$estado]).'.');
     }
 
     public function destroy(Request $request, Tarea $tarea): RedirectResponse
@@ -55,6 +70,14 @@ class TareaController extends Controller
         $tarea->delete();
 
         return redirect()->route('tareas.index')->with('success', 'Tarea eliminada exitosamente.');
+    }
+
+    /**
+     * Conserva la fecha de realización original si la tarea ya estaba completada.
+     */
+    private function fechaDeRealizacion(Tarea $tarea, string $estado): ?Carbon
+    {
+        return $estado === 'completada' ? ($tarea->realizada_en ?? now()) : null;
     }
 
     /**
@@ -92,7 +115,7 @@ class TareaController extends Controller
         ];
 
         if ($conEstado) {
-            $reglas['estado'] = ['required', Rule::in(['pendiente', 'en_progreso', 'completada', 'cancelada'])];
+            $reglas['estado'] = ['required', Rule::in(array_keys(Tarea::ESTADOS))];
         }
 
         return $request->validate($reglas, [

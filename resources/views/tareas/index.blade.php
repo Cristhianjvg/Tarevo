@@ -4,7 +4,21 @@
 
 @section('content')
     @php
-        $estados = ['pendiente' => 'Pendiente', 'en_progreso' => 'En progreso', 'completada' => 'Completada', 'cancelada' => 'Cancelada'];
+        $estados = \App\Models\Tarea::ESTADOS;
+
+        $coloresEstado = [
+            'pendiente' => 'sw-badge-warning',
+            'en_progreso' => 'sw-badge-info',
+            'completada' => 'sw-badge-success',
+            'cancelada' => 'sw-badge-secondary',
+        ];
+
+        $siguienteEstado = [
+            'pendiente' => ['estado' => 'en_progreso', 'etiqueta' => 'Iniciar', 'icono' => 'fa-play'],
+            'en_progreso' => ['estado' => 'completada', 'etiqueta' => 'Completar', 'icono' => 'fa-check'],
+            'completada' => ['estado' => 'pendiente', 'etiqueta' => 'Reabrir', 'icono' => 'fa-rotate-left'],
+            'cancelada' => ['estado' => 'pendiente', 'etiqueta' => 'Reabrir', 'icono' => 'fa-rotate-left'],
+        ];
     @endphp
 
     <div class="sw-page-header sw-crud-head">
@@ -54,9 +68,28 @@
                             <td>{{ $tarea->tipoTarea->nombre }}</td>
                             <td>{{ $tarea->responsable?->nombre ?? 'Sin asignar' }}</td>
                             <td>{{ $tarea->programada_para?->format('d/m/Y H:i') ?? '—' }}</td>
-                            <td><span class="sw-badge sw-badge-info">{{ $estados[$tarea->estado] ?? $tarea->estado }}</span></td>
+                            <td>
+                                <span class="sw-badge {{ $coloresEstado[$tarea->estado] ?? 'sw-badge-info' }}">
+                                    {{ $estados[$tarea->estado] ?? $tarea->estado }}
+                                </span>
+                                @if ($tarea->realizada_en)
+                                    <small class="sw-hint">{{ $tarea->realizada_en->format('d/m/Y H:i') }}</small>
+                                @endif
+                            </td>
                             <td>
                                 <div class="sw-table-actions">
+                                    @isset($siguienteEstado[$tarea->estado])
+                                        @php($accion = $siguienteEstado[$tarea->estado])
+                                        <form method="POST" action="{{ route('tareas.estado', $tarea) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="estado" value="{{ $accion['estado'] }}">
+                                            <button type="submit" class="sw-bico"
+                                                    title="{{ $accion['etiqueta'] }}" aria-label="{{ $accion['etiqueta'] }}">
+                                                <i class="fa-solid {{ $accion['icono'] }}"></i>
+                                            </button>
+                                        </form>
+                                    @endisset
                                     <button type="button" class="sw-bico" title="Editar" aria-label="Editar"
                                             data-action="{{ route('tareas.update', $tarea) }}"
                                             data-id="{{ $tarea->id }}"
