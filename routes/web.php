@@ -4,6 +4,7 @@ use App\Http\Controllers\InstalacionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\TareaController;
+use App\Http\Controllers\TipoTareaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'show'])->middleware('guest')->name('login');
@@ -25,6 +26,11 @@ Route::get('/instalaciones', [InstalacionController::class, 'index'])->middlewar
 Route::post('/instalaciones', [InstalacionController::class, 'store'])->middleware('auth')->name('instalaciones.store');
 Route::put('/instalaciones/{instalacion}', [InstalacionController::class, 'update'])->middleware('auth')->name('instalaciones.update');
 Route::delete('/instalaciones/{instalacion}', [InstalacionController::class, 'destroy'])->middleware('auth')->name('instalaciones.destroy');
+
+Route::get('/tipos-tarea', [TipoTareaController::class, 'index'])->middleware('auth')->name('tipos-tarea.index');
+Route::post('/tipos-tarea', [TipoTareaController::class, 'store'])->middleware('auth')->name('tipos-tarea.store');
+Route::put('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'update'])->middleware('auth')->name('tipos-tarea.update');
+Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'destroy'])->middleware('auth')->name('tipos-tarea.destroy');
 
 Route::get('/tarea', [TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
 Route::post('/tarea', [TareaController::class, 'store'])->middleware('auth')->name('tareas.store');

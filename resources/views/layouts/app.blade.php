@@ -42,6 +42,15 @@
             'active' => request()->routeIs('tareas.*'),
         ];
     }
+
+    if (Route::has('tipos-tarea.index')) {
+        $menu[] = [
+            'label' => 'Tipos de tarea',
+            'url' => route('tipos-tarea.index'),
+            'icon' => 'fa-tags',
+            'active' => request()->routeIs('tipos-tarea.*'),
+        ];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="es" id="root" data-theme="light">

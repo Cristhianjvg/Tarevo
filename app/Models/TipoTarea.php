@@ -2,13 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\TipoTareaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['nombre', 'descripcion'])]
 class TipoTarea extends Model
 {
+    /** @use HasFactory<TipoTareaFactory> */
+    use HasFactory;
+
     protected $table = 'tipos_tarea';
 
     public function tareas(): HasMany
