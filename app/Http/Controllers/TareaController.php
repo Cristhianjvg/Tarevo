@@ -33,10 +33,12 @@ class TareaController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Tarea::create([
+        $tarea = Tarea::create([
             ...$this->validarTarea($request),
             'creada_por_user_id' => $request->user()->id,
         ]);
+
+        $tarea->registrarCambioDeEstado($request->user(), null, 'pendiente');
 
         return redirect()->route('tareas.index')->with('success', 'Tarea creada exitosamente.');
     }
@@ -45,8 +47,10 @@ class TareaController extends Controller
     {
         $datos = $this->validarTarea($request, true);
         $datos['realizada_en'] = $this->fechaDeRealizacion($tarea, $datos['estado']);
+        $estadoAnterior = $tarea->estado;
 
         $tarea->update($datos);
+        $tarea->registrarCambioDeEstado($request->user(), $estadoAnterior, $datos['estado']);
 
         return redirect()->route('tareas.index')->with('success', 'Tarea actualizada exitosamente.');
     }
@@ -57,10 +61,13 @@ class TareaController extends Controller
             'estado' => ['required', Rule::in(array_keys(Tarea::ESTADOS))],
         ])['estado'];
 
+        $estadoAnterior = $tarea->estado;
+
         $tarea->update([
             'estado' => $estado,
             'realizada_en' => $this->fechaDeRealizacion($tarea, $estado),
         ]);
+        $tarea->registrarCambioDeEstado($request->user(), $estadoAnterior, $estado);
 
         return back()->with('success', "Tarea «{$tarea->titulo}» marcada como ".mb_strtolower(Tarea::ESTADOS[$estado]).'.');
     }

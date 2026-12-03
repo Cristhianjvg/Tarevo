@@ -3,6 +3,7 @@
 use App\Http\Controllers\InstalacionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PersonalController;
+use App\Http\Controllers\TareaBitacoraController;
 use App\Http\Controllers\TareaController;
 use App\Http\Controllers\TipoTareaController;
 use Illuminate\Support\Facades\Route;
@@ -37,3 +38,5 @@ Route::post('/tarea', [TareaController::class, 'store'])->middleware('auth')->na
 Route::put('/tarea/{tarea}', [TareaController::class, 'update'])->middleware('auth')->name('tareas.update');
 Route::patch('/tarea/{tarea}/estado', [TareaController::class, 'cambiarEstado'])->middleware('auth')->name('tareas.estado');
 Route::delete('/tarea/{tarea}', [TareaController::class, 'destroy'])->middleware('auth')->name('tareas.destroy');
+Route::get('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'index'])->middleware('auth')->name('tareas.bitacora.index');
+Route::post('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'store'])->middleware('auth')->name('tareas.bitacora.store');

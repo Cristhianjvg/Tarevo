@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Instalacion;
+use App\Models\Tarea;
+use App\Models\TipoTarea;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +51,20 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * @param  array<string, mixed>  $atributos
+ */
+function crearTarea(User $user, array $atributos = []): Tarea
+{
+    $instalacion = Instalacion::create(['user_id' => $user->id, 'nombre' => 'Coliseo']);
+
+    return Tarea::create([
+        'creada_por_user_id' => $user->id,
+        'instalacion_id' => $instalacion->id,
+        'tipo_tarea_id' => TipoTarea::factory()->create()->id,
+        'titulo' => 'Limpiar graderías',
+        ...$atributos,
+    ]);
 }

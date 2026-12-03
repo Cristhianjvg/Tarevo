@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'creada_por_user_id',
@@ -64,5 +65,26 @@ class Tarea extends Model
     public function rutina(): BelongsTo
     {
         return $this->belongsTo(Rutina::class);
+    }
+
+    public function bitacoras(): HasMany
+    {
+        return $this->hasMany(TareaBitacora::class);
+    }
+
+    /**
+     * Agrega a la bitácora el paso de la tarea a $estadoNuevo, si cambió.
+     */
+    public function registrarCambioDeEstado(User $usuario, ?string $estadoAnterior, string $estadoNuevo): void
+    {
+        if ($estadoAnterior === $estadoNuevo) {
+            return;
+        }
+
+        $this->bitacoras()->create([
+            'user_id' => $usuario->id,
+            'estado_anterior' => $estadoAnterior,
+            'estado_nuevo' => $estadoNuevo,
+        ]);
     }
 }

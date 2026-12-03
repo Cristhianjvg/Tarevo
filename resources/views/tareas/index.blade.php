@@ -85,7 +85,8 @@
                         <tr>
                             <td>
                                 <div class="sw-text-stack">
-                                    <span class="sw-table-title">{{ $tarea->titulo }}</span>
+                                    <a href="{{ route('tareas.bitacora.index', $tarea) }}" class="sw-table-title"
+                                       title="Ver bitácora">{{ $tarea->titulo }}</a>
                                     <span class="sw-table-subtitle">{{ $tarea->instalacion->nombre }}</span>
                                 </div>
                             </td>
@@ -120,6 +121,10 @@
                                             </button>
                                         </form>
                                     @endisset
+                                    <a href="{{ route('tareas.bitacora.index', $tarea) }}"
+                                       class="sw-bico sw-bico-hide-compact" title="Bitácora" aria-label="Bitácora">
+                                        <i class="fa-solid fa-book"></i>
+                                    </a>
                                     <button type="button" class="sw-bico sw-bico-edit sw-bico-hide-compact"
                                             title="Editar" aria-label="Editar"
                                             {{ $datosEditar }}
@@ -133,7 +138,7 @@
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
 
-                                    {{-- Por debajo de 1200px Editar y Eliminar pasan a este menú --}}
+                                    {{-- Por debajo de 1200px Bitácora, Editar y Eliminar pasan a este menú --}}
                                     <div class="sw-row-menu sw-row-menu-compact-only">
                                         <button type="button" class="sw-bico sw-row-menu-trigger"
                                                 title="Más acciones" aria-label="Más acciones"
@@ -142,6 +147,11 @@
                                             <i class="fa-solid fa-ellipsis-vertical"></i>
                                         </button>
                                         <div class="sw-row-menu-dropdown">
+                                            <a href="{{ route('tareas.bitacora.index', $tarea) }}"
+                                               class="sw-row-menu-item sw-row-menu-compact-only">
+                                                <i class="fa-solid fa-book"></i>
+                                                <span>Bitácora</span>
+                                            </a>
                                             <button type="button" class="sw-row-menu-item sw-row-menu-compact-only"
                                                     {{ $datosEditar }}
                                                     onclick="abrirEditarTarea(this)">
