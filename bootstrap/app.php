@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo(fn () => route('dashboard'));
+
+        // En producción Traefik (Dokploy) termina el HTTPS y reenvía la petición;
+        // sin esto Laravel genera los enlaces con http:// y el navegador los bloquea.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

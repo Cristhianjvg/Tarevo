@@ -19,28 +19,7 @@ class RolesAndUsersSeeder extends Seeder
             );
         }
 
-        $roles = [
-            [
-                'nombre' => 'Supervisor',
-                'slug' => 'supervisor',
-                'descripcion' => 'Supervisa la gestión de las instalaciones.',
-            ],
-            [
-                'nombre' => 'Encargado operativo',
-                'slug' => 'encargado_operativo',
-                'descripcion' => 'Gestiona las tareas operativas.',
-            ],
-        ];
-
-        foreach ($roles as $roleData) {
-            Rol::updateOrCreate(
-                ['slug' => $roleData['slug']],
-                [
-                    'nombre' => $roleData['nombre'],
-                    'descripcion' => $roleData['descripcion'],
-                ],
-            );
-        }
+        $this->call(RolesSeeder::class);
 
         foreach (Rol::query()->get() as $role) {
             $user = User::firstOrCreate(
