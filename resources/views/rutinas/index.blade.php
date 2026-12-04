@@ -135,18 +135,33 @@
 
     @push('scripts')
         <script>
+            var unidadesDeIntervalo = {
+                diaria: ['día', 'días'],
+                semanal: ['semana', 'semanas'],
+                mensual: ['mes', 'meses'],
+                anual: ['año', 'años'],
+            };
+
             /**
-             * Muestra solo los campos que usa la frecuencia elegida (días, día del mes, mes).
+             * Muestra solo los campos que usa la frecuencia elegida (días, día del mes, mes)
+             * y la unidad de «Repetir cada» (por ejemplo, «semana» o «semanas»).
              */
             function actualizarCamposDeFrecuencia(formulario) {
                 var frecuencia = formulario.querySelector('[name="frecuencia"]').value;
                 formulario.querySelectorAll('[data-frecuencias]').forEach(function (campo) {
                     campo.style.display = campo.dataset.frecuencias.split(' ').indexOf(frecuencia) === -1 ? 'none' : '';
                 });
+
+                var unidad = unidadesDeIntervalo[frecuencia] || ['', ''];
+                var intervalo = parseInt(formulario.querySelector('[name="intervalo"]').value, 10);
+                formulario.querySelector('[data-unidad-intervalo]').textContent = intervalo > 1 ? unidad[1] : unidad[0];
             }
 
             document.querySelectorAll('.rutina-form').forEach(function (formulario) {
                 formulario.querySelector('[name="frecuencia"]').addEventListener('change', function () {
+                    actualizarCamposDeFrecuencia(formulario);
+                });
+                formulario.querySelector('[name="intervalo"]').addEventListener('input', function () {
                     actualizarCamposDeFrecuencia(formulario);
                 });
                 actualizarCamposDeFrecuencia(formulario);

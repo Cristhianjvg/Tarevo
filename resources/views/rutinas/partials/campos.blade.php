@@ -105,6 +105,7 @@
         <div class="sw-field">
             <label class="sw-label" for="{{ $p }}intervalo">Repetir cada</label>
             <input class="sw-input @if ($reabrir) @error('intervalo') sw-error @enderror @endif" id="{{ $p }}intervalo" name="intervalo" type="number" min="1" max="365" inputmode="numeric" value="{{ $valor('intervalo', 1) }}" required>
+            <span class="sw-hint" data-unidad-intervalo></span>
             @if ($reabrir) @error('intervalo')
                 <span class="sw-hint-error">{{ $message }}</span>
             @enderror @endif
@@ -131,7 +132,8 @@
             </label>
         @endforeach
     </div>
-    <span class="sw-hint">En las rutinas diarias, sin marcar ninguno se repite todos los días.</span>
+    <span class="sw-hint" data-frecuencias="diaria">Sin marcar ninguno, se repite todos los días.</span>
+    <span class="sw-hint" data-frecuencias="semanal">Marca al menos un día.</span>
     @if ($reabrir) @error('dias_semana')
         <span class="sw-hint-error">{{ $message }}</span>
     @enderror @endif
