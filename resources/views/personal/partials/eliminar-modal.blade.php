@@ -1,7 +1,7 @@
 <div class="sw-modal-backdrop" id="eliminarPersonal">
     <div class="sw-modal" role="dialog" aria-modal="true" aria-labelledby="eliminarPersonalTitle">
         <div class="sw-modal-title">
-            <div id="eliminarPersonalTitle">Eliminar personal</div>
+            <div id="eliminarPersonalTitle">Eliminar persona</div>
 
             <button type="button" class="sw-modal-close" onclick="swCloseModal('eliminarPersonal')" aria-label="Cerrar">
                 <span aria-hidden="true">&times;</span>
@@ -14,7 +14,7 @@
 
             <p class="sw-card-body">
                 ¿Seguro que quieres eliminar a <strong id="eliminarPersonalNombre"></strong>?
-                Esta acción no se puede deshacer.
+                Sus tareas quedarán sin responsable. Si solo dejó de trabajar, mejor desactívala.
             </p>
 
             <div class="sw-form-actions">

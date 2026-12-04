@@ -6,6 +6,7 @@ use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\TareaBitacoraController;
 use App\Http\Controllers\TareaController;
 use App\Http\Controllers\TipoTareaController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'show'])->middleware('guest')->name('login');
@@ -20,8 +21,13 @@ Route::get('/dashboard', function () {
 
 Route::get('/personal', [PersonalController::class, 'index'])->middleware('auth')->name('personal.index');
 Route::post('/personal', [PersonalController::class, 'store'])->middleware('auth')->name('personal.store');
-Route::put('/personal/{user}', [PersonalController::class, 'update'])->middleware('auth')->name('personal.update');
-Route::delete('/personal/{user}', [PersonalController::class, 'destroy'])->middleware('auth')->name('personal.destroy');
+Route::put('/personal/{personal}', [PersonalController::class, 'update'])->middleware('auth')->name('personal.update');
+Route::delete('/personal/{personal}', [PersonalController::class, 'destroy'])->middleware('auth')->name('personal.destroy');
+
+Route::get('/usuarios', [UsuarioController::class, 'index'])->middleware('auth')->name('usuarios.index');
+Route::post('/usuarios', [UsuarioController::class, 'store'])->middleware('auth')->name('usuarios.store');
+Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->middleware('auth')->name('usuarios.update');
+Route::delete('/usuarios/{usuario}', [UsuarioController::class, 'destroy'])->middleware('auth')->name('usuarios.destroy');
 
 Route::get('/instalaciones', [InstalacionController::class, 'index'])->middleware('auth')->name('instalaciones.index');
 Route::post('/instalaciones', [InstalacionController::class, 'store'])->middleware('auth')->name('instalaciones.store');

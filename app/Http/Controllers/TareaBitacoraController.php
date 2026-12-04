@@ -16,7 +16,7 @@ class TareaBitacoraController extends Controller
         return view('tareas.bitacora', [
             'tarea' => $tarea,
             'bitacoras' => $tarea->bitacoras()
-                ->with('usuario:id,nombre')
+                ->with('usuario.personal:id,nombre')
                 ->latest()
                 ->latest('id')
                 ->get(),

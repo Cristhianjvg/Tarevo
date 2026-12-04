@@ -72,7 +72,7 @@
                                 'data-descripcion' => $tarea->descripcion,
                                 'data-instalacion-id' => $tarea->instalacion_id,
                                 'data-tipo-tarea-id' => $tarea->tipo_tarea_id,
-                                'data-asignada-a' => $tarea->asignada_a_user_id,
+                                'data-asignada-a' => $tarea->asignada_a_personal_id,
                                 'data-programada-para' => $tarea->programada_para?->format('Y-m-d\TH:i'),
                                 'data-estado' => $tarea->estado,
                             ]);

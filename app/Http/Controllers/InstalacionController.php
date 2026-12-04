@@ -13,11 +13,11 @@ class InstalacionController extends Controller
 {
     public function index(Request $request): View
     {
-        $instalaciones = Instalacion::with('responsable')
+        $instalaciones = Instalacion::with('responsable.personal')
             ->orderBy('nombre')
             ->paginate(15);
 
-        $responsables = User::orderBy('nombre')->get(['id', 'nombre']);
+        $responsables = User::with('personal')->get()->sortBy('nombre')->values();
 
         return view('instalaciones.index', compact('instalaciones', 'responsables'));
     }

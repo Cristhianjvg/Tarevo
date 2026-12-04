@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Instalacion;
+use App\Models\Personal;
 use App\Models\Tarea;
 use App\Models\TipoTarea;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,15 +88,13 @@ class TareaController extends Controller
     }
 
     /**
-     * Encargados operativos, los únicos a quienes se puede asignar una tarea.
+     * Personas activas del personal, las únicas a quienes se puede asignar una tarea.
      *
-     * @return Collection<int, User>
+     * @return Collection<int, Personal>
      */
-    private function responsables()
+    private function responsables(): Collection
     {
-        return User::whereHas('roles', fn ($query) => $query->where('slug', 'encargado_operativo'))
-            ->orderBy('nombre')
-            ->get(['id', 'nombre']);
+        return Personal::activo()->orderBy('nombre')->get(['id', 'nombre']);
     }
 
     /**
@@ -109,15 +107,7 @@ class TareaController extends Controller
             'descripcion' => ['nullable', 'string'],
             'instalacion_id' => ['required', 'integer', Rule::exists('instalaciones', 'id')],
             'tipo_tarea_id' => ['required', 'integer', Rule::exists('tipos_tarea', 'id')],
-            'asignada_a_user_id' => [
-                'required', 'integer',
-                Rule::exists('users', 'id')->where(
-                    fn ($query) => $query->whereIn('id', User::whereHas(
-                        'roles',
-                        fn ($roles) => $roles->where('slug', 'encargado_operativo')
-                    )->select('id'))
-                ),
-            ],
+            'asignada_a_personal_id' => ['required', 'integer', Rule::exists('personal', 'id')->where('activo', true)],
             'programada_para' => ['nullable', 'date'],
         ];
 
@@ -126,8 +116,8 @@ class TareaController extends Controller
         }
 
         return $request->validate($reglas, [
-            'asignada_a_user_id.required' => 'Selecciona al responsable de la tarea.',
-            'asignada_a_user_id.exists' => 'Selecciona un usuario con el rol de encargado operativo.',
+            'asignada_a_personal_id.required' => 'Selecciona al responsable de la tarea.',
+            'asignada_a_personal_id.exists' => 'Selecciona una persona activa del personal.',
         ]);
     }
 }

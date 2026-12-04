@@ -6,13 +6,19 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['nombre', 'username', 'email', 'password'])]
+/**
+ * Cuenta para entrar al sistema. Siempre pertenece a una persona del personal,
+ * de la que toma el nombre.
+ */
+#[Fillable(['personal_id', 'username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,6 +36,19 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function personal(): BelongsTo
+    {
+        return $this->belongsTo(Personal::class);
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function nombre(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->personal?->nombre);
     }
 
     public function roles(): BelongsToMany
@@ -53,18 +72,8 @@ class User extends Authenticatable
         return $this->hasMany(Tarea::class, 'creada_por_user_id');
     }
 
-    public function tareasAsignadas(): HasMany
-    {
-        return $this->hasMany(Tarea::class, 'asignada_a_user_id');
-    }
-
     public function rutinasCreadas(): HasMany
     {
         return $this->hasMany(Rutina::class, 'creada_por_user_id');
-    }
-
-    public function rutinasAsignadas(): HasMany
-    {
-        return $this->hasMany(Rutina::class, 'asignada_a_user_id');
     }
 }

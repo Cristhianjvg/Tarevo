@@ -6,15 +6,13 @@
     <div class="sw-page-header sw-crud-head">
         <div class="sw-crud-title">
             <h1 class="sw-page-title">Gestión del personal</h1>
-            <p class="sw-page-subtitle">Usuarios registrados en el sistema.</p>
+            <p class="sw-page-subtitle">Personas que trabajan en las instalaciones. Solo algunas tienen usuario para entrar al sistema.</p>
         </div>
 
         <div class="sw-crud-actions">
-           <button type="button"
-                    class="sw-btn sw-btn-primary"
-                    onclick="swOpenModal('crearPersonal')">
+            <button type="button" class="sw-btn sw-btn-primary" onclick="swOpenModal('crearPersonal')">
                 <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
-                <span>Agregar personal</span>
+                <span>Agregar persona</span>
             </button>
         </div>
     </div>
@@ -39,8 +37,9 @@
                 <thead>
                     <tr>
                         <th>Nombre</th>
-                        <th>Correo</th>
-                        <th>Rol</th>
+                        <th>Teléfono</th>
+                        <th>Usuario</th>
+                        <th class="sw-text-center">Estado</th>
                         <th class="sw-text-center sw-table-sticky-col">Acciones</th>
                     </tr>
                 </thead>
@@ -50,16 +49,21 @@
                             <td>
                                 <div class="sw-text-stack">
                                     <span class="sw-table-title">{{ $persona->nombre }}</span>
-                                    <span class="sw-table-subtitle">{{ $persona->username }}</span>
+                                    <span class="sw-table-subtitle">{{ $persona->cargo ?? 'Sin cargo' }}</span>
                                 </div>
                             </td>
+                            <td>{{ $persona->telefono ?? '—' }}</td>
                             <td>
-                                <span class="sw-text-ellipsis" title="{{ $persona->email }}">{{ $persona->email }}</span>
+                                @if ($persona->usuario)
+                                    <span class="sw-badge sw-badge-info">{{ $persona->usuario->username }}</span>
+                                @else
+                                    <span class="sw-table-subtitle">Sin usuario</span>
+                                @endif
                             </td>
-                            <td>
-                                @foreach ($persona->roles as $rol)
-                                    <span class="sw-badge sw-badge-info">{{ $rol->nombre }}</span>
-                                @endforeach
+                            <td class="sw-text-center">
+                                <span class="sw-badge {{ $persona->activo ? 'sw-badge-success' : 'sw-badge-secondary' }}">
+                                    {{ $persona->activo ? 'Activo' : 'Inactivo' }}
+                                </span>
                             </td>
                             <td class="sw-text-center sw-table-sticky-col">
                                 <div class="sw-table-actions">
@@ -67,26 +71,26 @@
                                             data-action="{{ route('personal.update', $persona) }}"
                                             data-id="{{ $persona->id }}"
                                             data-nombre="{{ $persona->nombre }}"
-                                            data-username="{{ $persona->username }}"
-                                            data-email="{{ $persona->email }}"
-                                            data-rol-id="{{ $persona->roles->first()?->id }}"
+                                            data-cargo="{{ $persona->cargo }}"
+                                            data-telefono="{{ $persona->telefono }}"
+                                            data-activo="{{ $persona->activo ? '1' : '0' }}"
                                             onclick="abrirEditarPersonal(this)">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    @if ($persona->id !== auth()->id())
+                                    @unless ($persona->usuario)
                                         <button type="button" class="sw-bico sw-bico-delete" title="Eliminar" aria-label="Eliminar"
                                                 data-action="{{ route('personal.destroy', $persona) }}"
                                                 data-nombre="{{ $persona->nombre }}"
                                                 onclick="abrirEliminarPersonal(this)">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
-                                    @endif
+                                    @endunless
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <span class="sw-empty-state">
                                     <i class="fa-solid fa-users" aria-hidden="true"></i>
                                     No hay personal registrado.
@@ -103,142 +107,37 @@
         </div>
     </section>
 
-<div class="sw-modal-backdrop" id="crearPersonal">
-    <div class="sw-modal sw-modal-lg"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="crearPersonalTitle">
-        <div class="sw-modal-title">
-            <div>
-                <div id="crearPersonalTitle">Agregar personal</div>
-                <p class="sw-card-body">Completa los datos de la nueva persona.</p>
-            </div>
+    @include('personal.partials.crear-modal')
+    @include('personal.partials.editar-modal')
+    @include('personal.partials.eliminar-modal')
 
-            <button type="button"
-                    class="sw-modal-close"
-                    onclick="swCloseModal('crearPersonal')"
-                    aria-label="Cerrar">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-
-        <form action="{{ route('personal.store') }}" method="POST">
-            @csrf
-
-            <div class="sw-field">
-                <label class="sw-label" for="nombre">Nombre</label>
-                <input class="sw-input @error('nombre') sw-error @enderror"
-                       id="nombre" name="nombre" value="{{ old('nombre') }}" required>
-                @error('nombre')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="username">Usuario</label>
-                <input class="sw-input @error('username') sw-error @enderror"
-                       id="username" name="username" value="{{ old('username') }}" required>
-                @error('username')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="email">Correo</label>
-                <input class="sw-input @error('email') sw-error @enderror"
-                       id="email" name="email" type="email" value="{{ old('email') }}" required>
-                @error('email')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-
-            <div class="sw-field">
-                <label class="sw-label" for="password">Contraseña</label>
-                <input class="sw-input @error('password') sw-error @enderror"
-                       id="password" name="password" type="password" required>
-                @error('password')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="password_confirmation">Confirmar contraseña</label>
-                <input
-                    class="sw-input @error('password_confirmation') sw-error @enderror"
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    type="password"
-                    autocomplete="new-password"
-                    required
-                >
-                @error('password_confirmation')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="rol_id">Rol</label>
-                <select class="sw-select @error('rol_id') sw-error @enderror"
-                        id="rol_id" name="rol_id" required>
-                    <option value="">Selecciona un rol</option>
-                    @foreach ($roles as $rol)
-                        <option value="{{ $rol->id }}" @selected(old('rol_id') == $rol->id)>
-                            {{ $rol->nombre }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('rol_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="sw-form-actions">
-                <button type="button" class="sw-btn sw-btn-ghost"
-                        onclick="swCloseModal('crearPersonal')">
-                    Cancelar
-                </button>
-                <button type="submit" class="sw-btn sw-btn-primary">
-                    Guardar personal
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-@include('personal.partials.editar-modal')
-@include('personal.partials.eliminar-modal')
-
-@push('scripts')
-    <script>
-        function abrirEditarPersonal(btn) {
-            var form = document.getElementById('editarPersonalForm');
-            form.action = btn.dataset.action;
-            document.getElementById('edit_user_id').value = btn.dataset.id;
-            document.getElementById('edit_nombre').value = btn.dataset.nombre;
-            document.getElementById('edit_username').value = btn.dataset.username;
-            document.getElementById('edit_email').value = btn.dataset.email;
-            document.getElementById('edit_rol_id').value = btn.dataset.rolId;
-            document.getElementById('edit_password').value = '';
-            document.getElementById('edit_password_confirmation').value = '';
-            swOpenModal('editarPersonal');
-        }
-
-        function abrirEliminarPersonal(btn) {
-            document.getElementById('eliminarPersonalForm').action = btn.dataset.action;
-            document.getElementById('eliminarPersonalNombre').textContent = btn.dataset.nombre;
-            swOpenModal('eliminarPersonal');
-        }
-    </script>
-@endpush
-
-@if ($errors->any())
     @push('scripts')
         <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                swOpenModal('{{ old('_modal') === 'editar' ? 'editarPersonal' : 'crearPersonal' }}');
-            });
+            function abrirEditarPersonal(btn) {
+                document.getElementById('editarPersonalForm').action = btn.dataset.action;
+                document.getElementById('edit_personal_id').value = btn.dataset.id;
+                document.getElementById('edit_nombre').value = btn.dataset.nombre;
+                document.getElementById('edit_cargo').value = btn.dataset.cargo || '';
+                document.getElementById('edit_telefono').value = btn.dataset.telefono || '';
+                document.getElementById('edit_activo').checked = btn.dataset.activo === '1';
+                swOpenModal('editarPersonal');
+            }
+
+            function abrirEliminarPersonal(btn) {
+                document.getElementById('eliminarPersonalForm').action = btn.dataset.action;
+                document.getElementById('eliminarPersonalNombre').textContent = btn.dataset.nombre;
+                swOpenModal('eliminarPersonal');
+            }
         </script>
     @endpush
-@endif
+
+    @if ($errors->any())
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    swOpenModal('{{ old('_modal') === 'editar' ? 'editarPersonal' : 'crearPersonal' }}');
+                });
+            </script>
+        @endpush
+    @endif
 @endsection

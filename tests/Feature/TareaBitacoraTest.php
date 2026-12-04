@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\Instalacion;
-use App\Models\Rol;
+use App\Models\Personal;
 use App\Models\Tarea;
 use App\Models\TareaBitacora;
 use App\Models\TipoTarea;
@@ -12,7 +12,9 @@ use Illuminate\Support\Carbon;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->user = User::factory()->create(['nombre' => 'Ana Torres']);
+    $this->user = User::factory()
+        ->for(Personal::factory()->state(['nombre' => 'Ana Torres']))
+        ->create();
 });
 
 test('guests cannot see or write a task log', function () {
@@ -72,16 +74,14 @@ test('the quick status action is recorded in the log', function () {
 });
 
 test('editing a task records the status only when it changes', function (string $estadoNuevo, int $entradas) {
-    $rol = Rol::create(['nombre' => 'Encargado operativo', 'slug' => 'encargado_operativo']);
-    $this->user->roles()->attach($rol);
-    $tarea = crearTarea($this->user, ['asignada_a_user_id' => $this->user->id]);
+    $tarea = crearTarea($this->user, ['asignada_a_personal_id' => $this->user->personal_id]);
 
     $this->actingAs($this->user)
         ->put(route('tareas.update', $tarea), [
             'titulo' => 'Limpiar graderías',
             'instalacion_id' => $tarea->instalacion_id,
             'tipo_tarea_id' => $tarea->tipo_tarea_id,
-            'asignada_a_user_id' => $this->user->id,
+            'asignada_a_personal_id' => $this->user->personal_id,
             'estado' => $estadoNuevo,
         ])
         ->assertSessionHasNoErrors();
@@ -93,8 +93,6 @@ test('editing a task records the status only when it changes', function (string 
 ]);
 
 test('creating a task opens its log', function () {
-    $rol = Rol::create(['nombre' => 'Encargado operativo', 'slug' => 'encargado_operativo']);
-    $this->user->roles()->attach($rol);
     $instalacion = Instalacion::create(['user_id' => $this->user->id, 'nombre' => 'Coliseo']);
 
     $this->actingAs($this->user)
@@ -102,7 +100,7 @@ test('creating a task opens its log', function () {
             'titulo' => 'Pintar fachada',
             'instalacion_id' => $instalacion->id,
             'tipo_tarea_id' => TipoTarea::factory()->create()->id,
-            'asignada_a_user_id' => $this->user->id,
+            'asignada_a_personal_id' => $this->user->personal_id,
         ])
         ->assertSessionHasNoErrors();
 

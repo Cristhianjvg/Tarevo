@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'instalacion_id',
     'tipo_tarea_id',
     'creada_por_user_id',
-    'asignada_a_user_id',
+    'asignada_a_personal_id',
     'nombre',
     'descripcion',
     'frecuencia',
@@ -62,7 +62,7 @@ class Rutina extends Model
 
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asignada_a_user_id');
+        return $this->belongsTo(Personal::class, 'asignada_a_personal_id');
     }
 
     public function tareas(): HasMany

@@ -5,8 +5,8 @@
     <div class="sw-modal sw-modal-lg" role="dialog" aria-modal="true" aria-labelledby="editarPersonalTitle">
         <div class="sw-modal-title">
             <div>
-                <div id="editarPersonalTitle">Editar personal</div>
-                <p class="sw-card-body">Deja la contraseña vacía para conservar la actual.</p>
+                <div id="editarPersonalTitle">Editar persona</div>
+                <p class="sw-card-body">Una persona inactiva deja de aparecer al asignar tareas y rutinas.</p>
             </div>
 
             <button type="button" class="sw-modal-close" onclick="swCloseModal('editarPersonal')" aria-label="Cerrar">
@@ -15,67 +15,53 @@
         </div>
 
         <form id="editarPersonalForm" method="POST"
-              action="{{ $reopenEdit ? route('personal.update', old('_user_id')) : '' }}">
+              action="{{ $reopenEdit ? route('personal.update', old('_personal_id')) : '' }}">
             @csrf
             @method('PUT')
             <input type="hidden" name="_modal" value="editar">
-            <input type="hidden" name="_user_id" id="edit_user_id" value="{{ $reopenEdit ? old('_user_id') : '' }}">
+            <input type="hidden" name="_personal_id" id="edit_personal_id" value="{{ $reopenEdit ? old('_personal_id') : '' }}">
 
             <div class="sw-field">
                 <label class="sw-label" for="edit_nombre">Nombre</label>
                 <input class="sw-input @if ($reopenEdit) @error('nombre') sw-error @enderror @endif"
-                       id="edit_nombre" name="nombre" value="{{ $reopenEdit ? old('nombre') : '' }}" required>
+                       id="edit_nombre" name="nombre" maxlength="255" value="{{ $reopenEdit ? old('nombre') : '' }}" required>
                 @if ($reopenEdit) @error('nombre')
                     <span class="sw-hint-error">{{ $message }}</span>
                 @enderror @endif
             </div>
 
-            <div class="sw-field">
-                <label class="sw-label" for="edit_username">Usuario</label>
-                <input class="sw-input @if ($reopenEdit) @error('username') sw-error @enderror @endif"
-                       id="edit_username" name="username" value="{{ $reopenEdit ? old('username') : '' }}" required>
-                @if ($reopenEdit) @error('username')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
+            <div class="sw-row">
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_cargo">Cargo</label>
+                        <input class="sw-input @if ($reopenEdit) @error('cargo') sw-error @enderror @endif"
+                               id="edit_cargo" name="cargo" maxlength="255" value="{{ $reopenEdit ? old('cargo') : '' }}">
+                        @if ($reopenEdit) @error('cargo')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_telefono">Teléfono</label>
+                        <input class="sw-input @if ($reopenEdit) @error('telefono') sw-error @enderror @endif"
+                               id="edit_telefono" name="telefono" type="tel" maxlength="30" value="{{ $reopenEdit ? old('telefono') : '' }}">
+                        @if ($reopenEdit) @error('telefono')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
             </div>
 
             <div class="sw-field">
-                <label class="sw-label" for="edit_email">Correo</label>
-                <input class="sw-input @if ($reopenEdit) @error('email') sw-error @enderror @endif"
-                       id="edit_email" name="email" type="email" value="{{ $reopenEdit ? old('email') : '' }}" required>
-                @if ($reopenEdit) @error('email')
+                <label class="sw-switch">
+                    <input type="checkbox" class="sw-switch-input" id="edit_activo" name="activo" value="1" @checked($reopenEdit && old('activo'))>
+                    <span class="sw-switch-track" aria-hidden="true"><span class="sw-switch-thumb"></span></span>
+                    <span class="sw-switch-label">Activo (se le pueden asignar tareas)</span>
+                </label>
+                @if ($reopenEdit) @error('activo')
                     <span class="sw-hint-error">{{ $message }}</span>
                 @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_rol_id">Rol</label>
-                <select class="sw-select @if ($reopenEdit) @error('rol_id') sw-error @enderror @endif"
-                        id="edit_rol_id" name="rol_id" required>
-                    @foreach ($roles as $rol)
-                        <option value="{{ $rol->id }}" @selected($reopenEdit && old('rol_id') == $rol->id)>
-                            {{ $rol->nombre }}
-                        </option>
-                    @endforeach
-                </select>
-                @if ($reopenEdit) @error('rol_id')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_password">Nueva contraseña</label>
-                <input class="sw-input @if ($reopenEdit) @error('password') sw-error @enderror @endif"
-                       id="edit_password" name="password" type="password" autocomplete="new-password">
-                @if ($reopenEdit) @error('password')
-                    <span class="sw-hint-error">{{ $message }}</span>
-                @enderror @endif
-            </div>
-
-            <div class="sw-field">
-                <label class="sw-label" for="edit_password_confirmation">Confirmar nueva contraseña</label>
-                <input class="sw-input" id="edit_password_confirmation" name="password_confirmation"
-                       type="password" autocomplete="new-password">
             </div>
 
             <div class="sw-form-actions">

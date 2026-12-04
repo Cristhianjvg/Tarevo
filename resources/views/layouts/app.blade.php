@@ -25,6 +25,15 @@
         ];
     }
 
+    if ($authUser?->esSupervisor() && Route::has('usuarios.index')) {
+        $menu[] = [
+            'label' => 'Usuarios',
+            'url' => route('usuarios.index'),
+            'icon' => 'fa-user-lock',
+            'active' => request()->routeIs('usuarios.*'),
+        ];
+    }
+
     if (Route::has('instalaciones.index')) {
         $menu[] = [
             'label' => 'Instalaciones',

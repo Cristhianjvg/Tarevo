@@ -69,13 +69,13 @@
                 <div class="sw-col-6">
                     <div class="sw-field">
                         <label class="sw-label" for="edit_tarea_asignada_a">Responsable</label>
-                        <select class="sw-select @if ($reopenEdit) @error('asignada_a_user_id') sw-error @enderror @endif" id="edit_tarea_asignada_a" name="asignada_a_user_id" required>
+                        <select class="sw-select @if ($reopenEdit) @error('asignada_a_personal_id') sw-error @enderror @endif" id="edit_tarea_asignada_a" name="asignada_a_personal_id" required>
                             <option value="">Selecciona un responsable</option>
                             @foreach ($responsables as $responsable)
-                                <option value="{{ $responsable->id }}" @selected($reopenEdit && old('asignada_a_user_id') == $responsable->id)>{{ $responsable->nombre }}</option>
+                                <option value="{{ $responsable->id }}" @selected($reopenEdit && old('asignada_a_personal_id') == $responsable->id)>{{ $responsable->nombre }}</option>
                             @endforeach
                         </select>
-                        @if ($reopenEdit) @error('asignada_a_user_id')
+                        @if ($reopenEdit) @error('asignada_a_personal_id')
                             <span class="sw-hint-error">{{ $message }}</span>
                         @enderror @endif
                     </div>

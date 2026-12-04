@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Personal;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
@@ -14,7 +15,7 @@ use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
 #[Signature('tarevo:crear-supervisor')]
-#[Description('Crea un usuario con el rol de supervisor (por ejemplo, el primero en producción)')]
+#[Description('Agrega una persona al personal y le crea un usuario con el rol de supervisor (por ejemplo, el primero en producción)')]
 class CrearSupervisor extends Command
 {
     public function handle(): int
@@ -57,8 +58,10 @@ class CrearSupervisor extends Command
                 ],
             );
 
+            $personal = Personal::create(['nombre' => $datos['nombre']]);
+
             $usuario = User::create([
-                'nombre' => $datos['nombre'],
+                'personal_id' => $personal->id,
                 'username' => $datos['username'],
                 'email' => $datos['email'],
                 'password' => $datos['password'],

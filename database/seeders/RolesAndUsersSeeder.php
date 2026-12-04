@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Personal;
 use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -22,14 +23,15 @@ class RolesAndUsersSeeder extends Seeder
         $this->call(RolesSeeder::class);
 
         foreach (Rol::query()->get() as $role) {
-            $user = User::firstOrCreate(
-                ['email' => "{$role->slug}@example.test"],
-                [
-                    'nombre' => "Usuario {$role->nombre}",
+            $user = User::firstOrNew(['email' => "{$role->slug}@example.test"]);
+
+            if (! $user->exists) {
+                $user->fill([
+                    'personal_id' => Personal::create(['nombre' => "Usuario {$role->nombre}"])->id,
                     'username' => "usuario_{$role->slug}",
                     'password' => $password,
-                ],
-            );
+                ])->save();
+            }
 
             $user->roles()->syncWithoutDetaching([$role->id]);
         }

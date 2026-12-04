@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rol;
-use App\Models\User;
+use App\Models\Personal;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,84 +14,68 @@ class PersonalController extends Controller
     {
         abort_unless($request->user()->esSupervisor(), 403);
 
-        $personal = User::with('roles')
+        $personal = Personal::with('usuario')
+            ->orderByDesc('activo')
             ->orderBy('nombre')
             ->paginate(15);
 
-        $roles = Rol::orderBy('nombre')->get(['id', 'nombre']);
-
-        return view('personal.index', compact('personal', 'roles'));
+        return view('personal.index', compact('personal'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         abort_unless($request->user()->esSupervisor(), 403);
 
-        $validatedData = $request->validate([
-            'nombre' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
-            'rol_id' => 'required|exists:roles,id',
-        ]);
+        Personal::create($this->validarPersonal($request));
 
-        $user = User::create([
-            'nombre' => $validatedData['nombre'],
-            'username' => $validatedData['username'],
-            'email' => $validatedData['email'],
-            'password' => bcrypt($validatedData['password']),
-        ]);
-
-        $user->roles()->attach($validatedData['rol_id']);
-
-        return redirect()->route('personal.index')->with('success', 'Usuario creado exitosamente.');
+        return redirect()->route('personal.index')->with('success', 'Persona agregada al personal.');
     }
 
-    public function update(Request $request, User $user)
+    public function update(Request $request, Personal $personal): RedirectResponse
     {
         abort_unless($request->user()->esSupervisor(), 403);
 
-        $validatedData = $request->validate([
-            'nombre' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users,username,'.$user->id,
-            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
-            'password' => 'nullable|string|min:8|confirmed',
-            'rol_id' => 'required|exists:roles,id',
-        ]);
+        $datos = $this->validarPersonal($request);
 
-        if ($user->is($request->user()) && ! $user->roles->contains('id', (int) $validatedData['rol_id'])) {
-            return back()->withInput()->withErrors(['rol_id' => 'No puedes cambiar tu propio rol.']);
+        if (! $datos['activo'] && $personal->usuario?->is($request->user())) {
+            return back()->withInput()->withErrors(['activo' => 'No puedes desactivarte a ti mismo.']);
         }
 
-        $user->nombre = $validatedData['nombre'];
-        $user->username = $validatedData['username'];
-        $user->email = $validatedData['email'];
+        $personal->update($datos);
 
-        if (! empty($validatedData['password'])) {
-            $user->password = bcrypt($validatedData['password']);
-        }
-
-        $user->save();
-        $user->roles()->sync([$validatedData['rol_id']]);
-
-        return redirect()->route('personal.index')->with('success', 'Usuario actualizado exitosamente.');
+        return redirect()->route('personal.index')->with('success', 'Persona actualizada exitosamente.');
     }
 
-    public function destroy(Request $request, User $user): RedirectResponse
+    public function destroy(Request $request, Personal $personal): RedirectResponse
     {
         abort_unless($request->user()->esSupervisor(), 403);
 
-        if ($user->is($request->user())) {
-            return redirect()->route('personal.index')->with('error', 'No puedes eliminar tu propio usuario.');
+        if ($personal->usuario()->exists()) {
+            return redirect()->route('personal.index')
+                ->with('error', 'No se puede eliminar: la persona tiene un usuario. Elimina primero su usuario.');
         }
 
         try {
-            $user->delete();
+            $personal->delete();
         } catch (QueryException) {
             return redirect()->route('personal.index')
-                ->with('error', 'No se puede eliminar: el usuario tiene tareas, rutinas o instalaciones asociadas.');
+                ->with('error', 'No se puede eliminar: la persona tiene rutinas asignadas. Puedes desactivarla.');
         }
 
-        return redirect()->route('personal.index')->with('success', 'Usuario eliminado exitosamente.');
+        return redirect()->route('personal.index')->with('success', 'Persona eliminada exitosamente.');
+    }
+
+    /**
+     * @return array{nombre: string, cargo: string|null, telefono: string|null, activo: bool}
+     */
+    private function validarPersonal(Request $request): array
+    {
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'cargo' => ['nullable', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        return [...$datos, 'activo' => $request->boolean('activo')];
     }
 }

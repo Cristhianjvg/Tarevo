@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'creada_por_user_id',
-    'asignada_a_user_id',
+    'asignada_a_personal_id',
     'instalacion_id',
     'tipo_tarea_id',
     'rutina_id',
@@ -49,7 +49,7 @@ class Tarea extends Model
 
     public function responsable(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asignada_a_user_id');
+        return $this->belongsTo(Personal::class, 'asignada_a_personal_id');
     }
 
     public function instalacion(): BelongsTo

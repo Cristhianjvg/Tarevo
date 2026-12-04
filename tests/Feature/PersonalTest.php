@@ -1,0 +1,99 @@
+<?php
+
+use App\Models\Personal;
+use App\Models\User;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
+test('only supervisors can manage the staff', function () {
+    $persona = Personal::factory()->create();
+    $encargado = User::factory()->create();
+
+    $this->actingAs($encargado)->get(route('personal.index'))->assertForbidden();
+    $this->actingAs($encargado)->post(route('personal.store'), ['nombre' => 'Klever Jiménez'])->assertForbidden();
+    $this->actingAs($encargado)->delete(route('personal.destroy', $persona))->assertForbidden();
+
+    expect(Personal::count())->toBe(2);
+});
+
+test('the staff page shows who has a user and who does not', function () {
+    Personal::factory()->create(['nombre' => 'Klever Jiménez', 'cargo' => 'Auxiliar de Mantenimiento']);
+    $supervisor = User::factory()->supervisor()->create(['username' => 'fabian']);
+
+    $this->actingAs($supervisor)
+        ->get(route('personal.index'))
+        ->assertOk()
+        ->assertSee('Klever Jiménez')
+        ->assertSee('Auxiliar de Mantenimiento')
+        ->assertSee('Sin usuario')
+        ->assertSee('fabian');
+});
+
+test('a supervisor can add a person without a user', function () {
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->post(route('personal.store'), [
+            'nombre' => 'Klever Jiménez',
+            'cargo' => 'Auxiliar de Mantenimiento',
+            'telefono' => '0991234567',
+            'activo' => '1',
+        ])
+        ->assertRedirect(route('personal.index'))
+        ->assertSessionHas('success', 'Persona agregada al personal.');
+
+    $persona = Personal::firstWhere('nombre', 'Klever Jiménez');
+    expect($persona)
+        ->cargo->toBe('Auxiliar de Mantenimiento')
+        ->telefono->toBe('0991234567')
+        ->activo->toBeTrue()
+        ->and($persona->usuario)->toBeNull();
+});
+
+test('a person needs a name', function () {
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->post(route('personal.store'), ['nombre' => ''])
+        ->assertSessionHasErrors('nombre');
+
+    expect(Personal::count())->toBe(1);
+});
+
+test('a supervisor can deactivate a person', function () {
+    $persona = Personal::factory()->create();
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->put(route('personal.update', $persona), ['nombre' => $persona->nombre])
+        ->assertRedirect(route('personal.index'));
+
+    expect($persona->fresh()->activo)->toBeFalse();
+});
+
+test('a supervisor cannot deactivate themselves', function () {
+    $supervisor = User::factory()->supervisor()->create();
+
+    $this->actingAs($supervisor)
+        ->put(route('personal.update', $supervisor->personal), ['nombre' => $supervisor->nombre])
+        ->assertSessionHasErrors(['activo' => 'No puedes desactivarte a ti mismo.']);
+
+    expect($supervisor->personal->fresh()->activo)->toBeTrue();
+});
+
+test('a person without a user can be deleted', function () {
+    $persona = Personal::factory()->create();
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->delete(route('personal.destroy', $persona))
+        ->assertRedirect(route('personal.index'))
+        ->assertSessionHas('success', 'Persona eliminada exitosamente.');
+
+    expect(Personal::find($persona->id))->toBeNull();
+});
+
+test('a person with a user cannot be deleted', function () {
+    $usuario = User::factory()->create();
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->delete(route('personal.destroy', $usuario->personal))
+        ->assertSessionHas('error', 'No se puede eliminar: la persona tiene un usuario. Elimina primero su usuario.');
+
+    expect(Personal::find($usuario->personal_id))->not->toBeNull();
+});

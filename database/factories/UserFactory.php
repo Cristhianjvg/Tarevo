@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Personal;
+use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,7 +27,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake()->name(),
+            'personal_id' => Personal::factory(),
             'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
@@ -42,5 +44,18 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Give the user the supervisor role.
+     */
+    public function supervisor(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $user->roles()->attach(Rol::firstOrCreate(
+                ['slug' => 'supervisor'],
+                ['nombre' => 'Supervisor', 'descripcion' => 'Supervisa la gestión de las instalaciones.'],
+            ));
+        });
     }
 }
