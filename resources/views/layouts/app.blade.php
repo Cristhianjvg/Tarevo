@@ -34,6 +34,15 @@
         ];
     }
 
+    if ($authUser?->esSupervisor() && Route::has('rutinas.index')) {
+        $menu[] = [
+            'label' => 'Rutinas',
+            'url' => route('rutinas.index'),
+            'icon' => 'fa-repeat',
+            'active' => request()->routeIs('rutinas.*'),
+        ];
+    }
+
     if (Route::has('instalaciones.index')) {
         $menu[] = [
             'label' => 'Instalaciones',

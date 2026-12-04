@@ -3,6 +3,7 @@
 use App\Http\Controllers\InstalacionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PersonalController;
+use App\Http\Controllers\RutinaController;
 use App\Http\Controllers\TareaBitacoraController;
 use App\Http\Controllers\TareaController;
 use App\Http\Controllers\TipoTareaController;
@@ -38,6 +39,11 @@ Route::get('/tipos-tarea', [TipoTareaController::class, 'index'])->middleware('a
 Route::post('/tipos-tarea', [TipoTareaController::class, 'store'])->middleware('auth')->name('tipos-tarea.store');
 Route::put('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'update'])->middleware('auth')->name('tipos-tarea.update');
 Route::delete('/tipos-tarea/{tipoTarea}', [TipoTareaController::class, 'destroy'])->middleware('auth')->name('tipos-tarea.destroy');
+
+Route::get('/rutinas', [RutinaController::class, 'index'])->middleware('auth')->name('rutinas.index');
+Route::post('/rutinas', [RutinaController::class, 'store'])->middleware('auth')->name('rutinas.store');
+Route::put('/rutinas/{rutina}', [RutinaController::class, 'update'])->middleware('auth')->name('rutinas.update');
+Route::delete('/rutinas/{rutina}', [RutinaController::class, 'destroy'])->middleware('auth')->name('rutinas.destroy');
 
 Route::get('/tarea', [TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
 Route::post('/tarea', [TareaController::class, 'store'])->middleware('auth')->name('tareas.store');

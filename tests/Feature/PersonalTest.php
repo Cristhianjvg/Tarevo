@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Personal;
+use App\Models\Rutina;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
@@ -96,4 +97,14 @@ test('a person with a user cannot be deleted', function () {
         ->assertSessionHas('error', 'No se puede eliminar: la persona tiene un usuario. Elimina primero su usuario.');
 
     expect(Personal::find($usuario->personal_id))->not->toBeNull();
+});
+
+test('a person with routines cannot be deleted', function () {
+    $rutina = Rutina::factory()->create();
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->delete(route('personal.destroy', $rutina->responsable))
+        ->assertSessionHas('error', 'No se puede eliminar: la persona tiene rutinas asignadas. Puedes desactivarla.');
+
+    expect(Personal::find($rutina->asignada_a_personal_id))->not->toBeNull();
 });

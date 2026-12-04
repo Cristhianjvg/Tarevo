@@ -1,0 +1,132 @@
+<?php
+
+use App\Models\Instalacion;
+use App\Models\Personal;
+use App\Models\Rutina;
+use App\Models\Tarea;
+use App\Models\TipoTarea;
+use App\Models\User;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+
+uses(LazilyRefreshDatabase::class);
+
+/**
+ * @param  array<string, mixed>  $cambios
+ * @return array<string, mixed>
+ */
+function datosDeRutina(array $cambios = []): array
+{
+    return [
+        'nombre' => 'Limpieza de la sala de Karate Do',
+        'descripcion' => 'Limpieza y desinfección integral.',
+        'instalacion_id' => Instalacion::factory()->create()->id,
+        'tipo_tarea_id' => TipoTarea::factory()->create()->id,
+        'asignada_a_personal_id' => Personal::factory()->create()->id,
+        'prioridad' => 'alta',
+        'duracion_minutos' => 45,
+        'frecuencia' => 'diaria',
+        'intervalo' => 1,
+        'dias_semana' => [0, 1, 2, 3, 4],
+        'hora_programada' => '08:00',
+        'fecha_inicio' => '2026-12-07',
+        'activa' => '1',
+        ...$cambios,
+    ];
+}
+
+test('only supervisors can manage routines', function () {
+    $rutina = Rutina::factory()->create();
+    $encargado = User::factory()->create();
+
+    $this->actingAs($encargado)->get(route('rutinas.index'))->assertForbidden();
+    $this->actingAs($encargado)->post(route('rutinas.store'), datosDeRutina())->assertForbidden();
+    $this->actingAs($encargado)->delete(route('rutinas.destroy', $rutina))->assertForbidden();
+
+    expect(Rutina::count())->toBe(1);
+});
+
+test('the routines page lists each routine with when it repeats', function () {
+    Rutina::factory()->deLunesAViernes()->create(['nombre' => 'Aseo del tatami', 'hora_programada' => '08:45']);
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->get(route('rutinas.index'))
+        ->assertOk()
+        ->assertSee('Aseo del tatami')
+        ->assertSee('Lunes a viernes · 08:45');
+});
+
+test('a supervisor can create a routine', function () {
+    $supervisor = User::factory()->supervisor()->create();
+    $datos = datosDeRutina();
+
+    $this->actingAs($supervisor)
+        ->post(route('rutinas.store'), $datos)
+        ->assertRedirect(route('rutinas.index'))
+        ->assertSessionHas('success', 'Rutina creada exitosamente.');
+
+    expect(Rutina::sole())
+        ->nombre->toBe('Limpieza de la sala de Karate Do')
+        ->creada_por_user_id->toBe($supervisor->id)
+        ->asignada_a_personal_id->toBe($datos['asignada_a_personal_id'])
+        ->dias_semana->toBe([0, 1, 2, 3, 4])
+        ->prioridad->toBe('alta')
+        ->duracion_minutos->toBe(45)
+        ->activa->toBeTrue();
+});
+
+test('a weekly routine needs at least one day', function () {
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->post(route('rutinas.store'), datosDeRutina(['frecuencia' => 'semanal', 'dias_semana' => []]))
+        ->assertSessionHasErrors(['dias_semana' => 'Selecciona al menos un día de la semana.']);
+
+    expect(Rutina::count())->toBe(0);
+});
+
+test('a routine cannot be assigned to an inactive person', function () {
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->post(route('rutinas.store'), datosDeRutina([
+            'asignada_a_personal_id' => Personal::factory()->inactivo()->create()->id,
+        ]))
+        ->assertSessionHasErrors(['asignada_a_personal_id' => 'Selecciona una persona activa del personal.']);
+
+    expect(Rutina::count())->toBe(0);
+});
+
+test('two routines in the same facility cannot share a name', function () {
+    $existente = Rutina::factory()->create(['nombre' => 'Barrido de pasillos']);
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->post(route('rutinas.store'), datosDeRutina([
+            'nombre' => 'Barrido de pasillos',
+            'instalacion_id' => $existente->instalacion_id,
+        ]))
+        ->assertSessionHasErrors(['nombre' => 'Ya existe una rutina con ese nombre en la instalación.']);
+
+    expect(Rutina::count())->toBe(1);
+});
+
+test('a supervisor can deactivate a routine', function () {
+    $rutina = Rutina::factory()->create();
+    $datos = datosDeRutina(['nombre' => $rutina->nombre]);
+    unset($datos['activa']);
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->put(route('rutinas.update', $rutina), $datos)
+        ->assertRedirect(route('rutinas.index'))
+        ->assertSessionHasNoErrors();
+
+    expect($rutina->fresh()->activa)->toBeFalse();
+});
+
+test('deleting a routine keeps the tasks it already created', function () {
+    $rutina = Rutina::factory()->create();
+    $tarea = $rutina->generarTareaPara(today());
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->delete(route('rutinas.destroy', $rutina))
+        ->assertRedirect(route('rutinas.index'));
+
+    expect(Rutina::count())->toBe(0)
+        ->and(Tarea::find($tarea->id))->not->toBeNull()
+        ->rutina_id->toBeNull();
+});
