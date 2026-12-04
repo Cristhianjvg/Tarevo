@@ -82,6 +82,28 @@
                         @enderror
                     </div>
                 </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_prioridad">Prioridad</label>
+                        <select class="sw-select @error('prioridad') sw-error @enderror" id="tarea_prioridad" name="prioridad" required>
+                            @foreach (\App\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
+                                <option value="{{ $valor }}" @selected(old('prioridad', 'media') === $valor)>{{ $etiqueta }}</option>
+                            @endforeach
+                        </select>
+                        @error('prioridad')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="tarea_duracion_minutos">Duración (minutos)</label>
+                        <input class="sw-input @error('duracion_minutos') sw-error @enderror" id="tarea_duracion_minutos" name="duracion_minutos" type="number" min="1" max="1440" inputmode="numeric" value="{{ old('duracion_minutos') }}">
+                        @error('duracion_minutos')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
             </div>
 
             <div class="sw-form-actions">

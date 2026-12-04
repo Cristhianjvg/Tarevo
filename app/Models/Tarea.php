@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'programada_para',
     'realizada_en',
     'estado',
+    'prioridad',
+    'duracion_minutos',
 ])]
 class Tarea extends Model
 {
@@ -32,6 +34,15 @@ class Tarea extends Model
         'cancelada' => 'Cancelada',
     ];
 
+    /**
+     * @var array<string, string>
+     */
+    public const PRIORIDADES = [
+        'alta' => 'Alta',
+        'media' => 'Media',
+        'baja' => 'Baja',
+    ];
+
     protected $table = 'tareas';
 
     protected function casts(): array
@@ -39,6 +50,7 @@ class Tarea extends Model
         return [
             'programada_para' => 'datetime',
             'realizada_en' => 'datetime',
+            'duracion_minutos' => 'integer',
         ];
     }
 

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Database\Factories\InstalacionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['user_id', 'nombre', 'descripcion', 'direccion'])]
 class Instalacion extends Model
 {
+    /** @use HasFactory<InstalacionFactory> */
+    use HasFactory;
+
     protected $table = 'instalaciones';
 
     public function responsable(): BelongsTo

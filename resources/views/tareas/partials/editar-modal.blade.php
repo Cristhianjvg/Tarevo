@@ -102,6 +102,28 @@
                         @enderror @endif
                     </div>
                 </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_prioridad">Prioridad</label>
+                        <select class="sw-select @if ($reopenEdit) @error('prioridad') sw-error @enderror @endif" id="edit_tarea_prioridad" name="prioridad" required>
+                            @foreach (\App\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
+                                <option value="{{ $valor }}" @selected($reopenEdit && old('prioridad') === $valor)>{{ $etiqueta }}</option>
+                            @endforeach
+                        </select>
+                        @if ($reopenEdit) @error('prioridad')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
+                <div class="sw-col-6">
+                    <div class="sw-field">
+                        <label class="sw-label" for="edit_tarea_duracion_minutos">Duración (minutos)</label>
+                        <input class="sw-input @if ($reopenEdit) @error('duracion_minutos') sw-error @enderror @endif" id="edit_tarea_duracion_minutos" name="duracion_minutos" type="number" min="1" max="1440" inputmode="numeric" value="{{ $reopenEdit ? old('duracion_minutos') : '' }}">
+                        @if ($reopenEdit) @error('duracion_minutos')
+                            <span class="sw-hint-error">{{ $message }}</span>
+                        @enderror @endif
+                    </div>
+                </div>
             </div>
 
             <div class="sw-form-actions">

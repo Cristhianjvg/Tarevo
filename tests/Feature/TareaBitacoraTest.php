@@ -82,6 +82,7 @@ test('editing a task records the status only when it changes', function (string 
             'instalacion_id' => $tarea->instalacion_id,
             'tipo_tarea_id' => $tarea->tipo_tarea_id,
             'asignada_a_personal_id' => $this->user->personal_id,
+            'prioridad' => 'media',
             'estado' => $estadoNuevo,
         ])
         ->assertSessionHasNoErrors();
@@ -101,6 +102,7 @@ test('creating a task opens its log', function () {
             'instalacion_id' => $instalacion->id,
             'tipo_tarea_id' => TipoTarea::factory()->create()->id,
             'asignada_a_personal_id' => $this->user->personal_id,
+            'prioridad' => 'media',
         ])
         ->assertSessionHasNoErrors();
 

@@ -108,6 +108,8 @@ class TareaController extends Controller
             'instalacion_id' => ['required', 'integer', Rule::exists('instalaciones', 'id')],
             'tipo_tarea_id' => ['required', 'integer', Rule::exists('tipos_tarea', 'id')],
             'asignada_a_personal_id' => ['required', 'integer', Rule::exists('personal', 'id')->where('activo', true)],
+            'prioridad' => ['required', Rule::in(array_keys(Tarea::PRIORIDADES))],
+            'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'programada_para' => ['nullable', 'date'],
         ];
 

@@ -13,6 +13,12 @@
             'cancelada' => 'sw-badge-secondary',
         ];
 
+        $coloresPrioridad = [
+            'alta' => 'sw-badge-error',
+            'media' => 'sw-badge-warning',
+            'baja' => 'sw-badge-secondary',
+        ];
+
         $siguienteEstado = [
             'pendiente' => ['estado' => 'en_progreso', 'etiqueta' => 'Iniciar', 'icono' => 'fa-play'],
             'en_progreso' => ['estado' => 'completada', 'etiqueta' => 'Completar', 'icono' => 'fa-check'],
@@ -75,6 +81,8 @@
                                 'data-asignada-a' => $tarea->asignada_a_personal_id,
                                 'data-programada-para' => $tarea->programada_para?->format('Y-m-d\TH:i'),
                                 'data-estado' => $tarea->estado,
+                                'data-prioridad' => $tarea->prioridad,
+                                'data-duracion-minutos' => $tarea->duracion_minutos,
                             ]);
 
                             $datosEliminar = new \Illuminate\View\ComponentAttributeBag([
@@ -87,14 +95,21 @@
                                 <div class="sw-text-stack">
                                     <a href="{{ route('tareas.bitacora.index', $tarea) }}" class="sw-table-title"
                                        title="Ver bitácora">{{ $tarea->titulo }}</a>
-                                    <span class="sw-table-subtitle">{{ $tarea->instalacion->nombre }}</span>
+                                    <span class="sw-table-subtitle">
+                                        <span class="sw-badge {{ $coloresPrioridad[$tarea->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Models\Tarea::PRIORIDADES[$tarea->prioridad] ?? $tarea->prioridad }}</span>
+                                        {{ $tarea->instalacion->nombre }}
+                                    </span>
                                 </div>
                             </td>
                             <td>{{ $tarea->tipoTarea->nombre }}</td>
                             <td>{{ $tarea->responsable?->nombre ?? 'Sin asignar' }}</td>
                             <td>
                                 <div class="sw-text-stack">
-                                    <span>{{ $tarea->programada_para?->format('d/m/Y H:i') ?? '—' }}</span>
+                                    {{-- Las tareas sin hora (de rutinas «durante la jornada») se guardan a las 00:00 --}}
+                                    <span>{{ $tarea->programada_para?->format($tarea->programada_para->format('H:i') === '00:00' ? 'd/m/Y' : 'd/m/Y H:i') ?? '—' }}</span>
+                                    @if ($tarea->duracion_minutos)
+                                        <span class="sw-table-subtitle">{{ $tarea->duracion_minutos }} min</span>
+                                    @endif
                                     @if ($tarea->realizada_en)
                                         <span class="sw-table-subtitle">Realizada {{ $tarea->realizada_en->format('d/m/Y H:i') }}</span>
                                     @endif
@@ -205,6 +220,8 @@
                 document.getElementById('edit_tarea_asignada_a').value = btn.dataset.asignadaA || '';
                 document.getElementById('edit_tarea_programada_para').value = btn.dataset.programadaPara || '';
                 document.getElementById('edit_tarea_estado').value = btn.dataset.estado;
+                document.getElementById('edit_tarea_prioridad').value = btn.dataset.prioridad;
+                document.getElementById('edit_tarea_duracion_minutos').value = btn.dataset.duracionMinutos || '';
                 swOpenModal('editarTarea');
             }
 
