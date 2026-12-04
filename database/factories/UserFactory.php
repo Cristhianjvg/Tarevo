@@ -58,4 +58,17 @@ class UserFactory extends Factory
             ));
         });
     }
+
+    /**
+     * Give the user the operations manager role.
+     */
+    public function encargadoOperativo(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $user->roles()->attach(Rol::firstOrCreate(
+                ['slug' => 'encargado_operativo'],
+                ['nombre' => 'Encargado operativo', 'descripcion' => 'Gestiona las tareas operativas.'],
+            ));
+        });
+    }
 }

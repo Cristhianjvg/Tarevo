@@ -62,6 +62,16 @@ class User extends Authenticatable
         return $this->roles->contains('slug', 'supervisor');
     }
 
+    /**
+     * Supervisors and operations managers can manage staff and routines.
+     */
+    public function puedeGestionarOperacion(): bool
+    {
+        return $this->roles->contains(
+            fn (Rol $rol): bool => in_array($rol->slug, ['supervisor', 'encargado_operativo'], true)
+        );
+    }
+
     public function instalaciones(): HasMany
     {
         return $this->hasMany(Instalacion::class, 'user_id');

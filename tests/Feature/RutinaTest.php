@@ -34,15 +34,26 @@ function datosDeRutina(array $cambios = []): array
     ];
 }
 
-test('only supervisors can manage routines', function () {
+test('users without a management role cannot manage routines', function () {
     $rutina = Rutina::factory()->create();
-    $encargado = User::factory()->create();
+    $sinRol = User::factory()->create();
 
-    $this->actingAs($encargado)->get(route('rutinas.index'))->assertForbidden();
-    $this->actingAs($encargado)->post(route('rutinas.store'), datosDeRutina())->assertForbidden();
-    $this->actingAs($encargado)->delete(route('rutinas.destroy', $rutina))->assertForbidden();
+    $this->actingAs($sinRol)->get(route('rutinas.index'))->assertForbidden();
+    $this->actingAs($sinRol)->post(route('rutinas.store'), datosDeRutina())->assertForbidden();
+    $this->actingAs($sinRol)->delete(route('rutinas.destroy', $rutina))->assertForbidden();
 
     expect(Rutina::count())->toBe(1);
+});
+
+test('an operations manager can create a routine', function () {
+    $encargado = User::factory()->encargadoOperativo()->create();
+
+    $this->actingAs($encargado)->get(route('rutinas.index'))->assertOk();
+
+    $this->post(route('rutinas.store'), datosDeRutina())
+        ->assertRedirect(route('rutinas.index'));
+
+    expect(Rutina::sole()->creada_por_user_id)->toBe($encargado->id);
 });
 
 test('the routines page lists each routine with when it repeats', function () {

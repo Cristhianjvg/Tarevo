@@ -16,7 +16,7 @@
 
     $menu[] = ['group' => 'Gestión'];
 
-    if ($authUser?->esSupervisor() && Route::has('personal.index')) {
+    if ($authUser?->puedeGestionarOperacion() && Route::has('personal.index')) {
         $menu[] = [
             'label' => 'Personal',
             'url' => route('personal.index'),
@@ -34,7 +34,7 @@
         ];
     }
 
-    if ($authUser?->esSupervisor() && Route::has('rutinas.index')) {
+    if ($authUser?->puedeGestionarOperacion() && Route::has('rutinas.index')) {
         $menu[] = [
             'label' => 'Rutinas',
             'url' => route('rutinas.index'),

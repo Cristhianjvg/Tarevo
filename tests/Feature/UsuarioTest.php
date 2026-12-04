@@ -9,14 +9,16 @@ use Illuminate\Support\Facades\Hash;
 
 uses(LazilyRefreshDatabase::class);
 
-test('only supervisors can manage users', function () {
-    $encargado = User::factory()->create();
+test('only supervisors can manage users', function (string $rol) {
+    $usuario = $rol === 'encargado_operativo'
+        ? User::factory()->encargadoOperativo()->create()
+        : User::factory()->create();
 
-    $this->actingAs($encargado)->get(route('usuarios.index'))->assertForbidden();
-    $this->actingAs($encargado)->delete(route('usuarios.destroy', User::factory()->create()))->assertForbidden();
+    $this->actingAs($usuario)->get(route('usuarios.index'))->assertForbidden();
+    $this->actingAs($usuario)->delete(route('usuarios.destroy', User::factory()->create()))->assertForbidden();
 
     expect(User::count())->toBe(2);
-});
+})->with(['sin rol', 'encargado_operativo']);
 
 test('the users page lists the users and offers only staff without a user', function () {
     $conUsuario = User::factory()->for(Personal::factory()->state(['nombre' => 'Ana Torres']))->create();

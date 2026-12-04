@@ -16,7 +16,7 @@ class RutinaController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         $rutinas = Rutina::with(['responsable', 'instalacion', 'tipoTarea'])
             ->orderByDesc('activa')
@@ -35,7 +35,7 @@ class RutinaController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         Rutina::create([
             ...$this->validarRutina($request),
@@ -47,7 +47,7 @@ class RutinaController extends Controller
 
     public function update(Request $request, Rutina $rutina): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         $rutina->update($this->validarRutina($request, $rutina));
 
@@ -56,7 +56,7 @@ class RutinaController extends Controller
 
     public function destroy(Request $request, Rutina $rutina): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         $rutina->delete();
 

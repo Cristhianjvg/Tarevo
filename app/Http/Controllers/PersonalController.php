@@ -12,7 +12,7 @@ class PersonalController extends Controller
 {
     public function index(Request $request): View
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         $personal = Personal::with('usuario')
             ->orderByDesc('activo')
@@ -24,7 +24,7 @@ class PersonalController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         Personal::create($this->validarPersonal($request));
 
@@ -33,7 +33,7 @@ class PersonalController extends Controller
 
     public function update(Request $request, Personal $personal): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         $datos = $this->validarPersonal($request);
 
@@ -48,7 +48,7 @@ class PersonalController extends Controller
 
     public function destroy(Request $request, Personal $personal): RedirectResponse
     {
-        abort_unless($request->user()->esSupervisor(), 403);
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
         if ($personal->usuario()->exists()) {
             return redirect()->route('personal.index')

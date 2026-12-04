@@ -7,15 +7,26 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
 
-test('only supervisors can manage the staff', function () {
+test('users without a management role cannot manage the staff', function () {
     $persona = Personal::factory()->create();
-    $encargado = User::factory()->create();
+    $sinRol = User::factory()->create();
 
-    $this->actingAs($encargado)->get(route('personal.index'))->assertForbidden();
-    $this->actingAs($encargado)->post(route('personal.store'), ['nombre' => 'Klever Jiménez'])->assertForbidden();
-    $this->actingAs($encargado)->delete(route('personal.destroy', $persona))->assertForbidden();
+    $this->actingAs($sinRol)->get(route('personal.index'))->assertForbidden();
+    $this->actingAs($sinRol)->post(route('personal.store'), ['nombre' => 'Klever Jiménez'])->assertForbidden();
+    $this->actingAs($sinRol)->delete(route('personal.destroy', $persona))->assertForbidden();
 
     expect(Personal::count())->toBe(2);
+});
+
+test('an operations manager can manage the staff', function () {
+    $this->actingAs(User::factory()->encargadoOperativo()->create())
+        ->get(route('personal.index'))
+        ->assertOk();
+
+    $this->post(route('personal.store'), ['nombre' => 'Klever Jiménez'])
+        ->assertRedirect(route('personal.index'));
+
+    expect(Personal::where('nombre', 'Klever Jiménez')->exists())->toBeTrue();
 });
 
 test('the staff page shows who has a user and who does not', function () {
