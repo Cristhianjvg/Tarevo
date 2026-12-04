@@ -29,6 +29,18 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     done
 fi
 
+# Programador de Laravel (por ejemplo, tarevo:generar-tareas cada día a las 06:00).
+# Si el proceso se cae, se vuelve a iniciar a los 5 s.
+if [ "${RUN_SCHEDULER:-true}" = "true" ]; then
+    (
+        while true; do
+            artisan schedule:work || true
+            echo "El programador se detuvo; se reinicia en 5 s." >&2
+            sleep 5
+        done
+    ) &
+fi
+
 # nginx queda en segundo plano; PHP-FPM es el proceso principal del contenedor.
 nginx
 exec php-fpm
