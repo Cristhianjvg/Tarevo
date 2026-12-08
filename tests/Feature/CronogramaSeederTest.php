@@ -6,16 +6,17 @@ use App\Models\Rutina;
 use App\Models\User;
 use Database\Seeders\CronogramaSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Hash;
 
 uses(LazilyRefreshDatabase::class);
 
 beforeEach(function () {
-    putenv('SEEDER_PASSWORD=clave-inicial');
+    Env::getRepository()->set('SEEDER_PASSWORD', 'clave-inicial');
 });
 
 afterEach(function () {
-    putenv('SEEDER_PASSWORD');
+    Env::getRepository()->clear('SEEDER_PASSWORD');
 });
 
 test('it loads the staff, the only user and the 28 routines of the schedule', function () {
@@ -87,7 +88,7 @@ test('running it again keeps the changes made from the application', function ()
 });
 
 test('it fails without an initial password for the user', function () {
-    putenv('SEEDER_PASSWORD');
+    Env::getRepository()->clear('SEEDER_PASSWORD');
 
     expect(fn () => $this->seed(CronogramaSeeder::class))
         ->toThrow(RuntimeException::class, 'Define SEEDER_PASSWORD en el entorno');
