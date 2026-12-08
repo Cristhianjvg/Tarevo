@@ -6,6 +6,7 @@ use App\Models\Rutina;
 use App\Models\Tarea;
 use App\Models\TipoTarea;
 use App\Models\User;
+use App\Services\RutinaService;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
@@ -131,7 +132,7 @@ test('a supervisor can deactivate a routine', function () {
 
 test('deleting a routine keeps the tasks it already created', function () {
     $rutina = Rutina::factory()->create();
-    $tarea = $rutina->generarTareaPara(today());
+    $tarea = app(RutinaService::class)->generarTareaPara($rutina, today());
 
     $this->actingAs(User::factory()->supervisor()->create())
         ->delete(route('rutinas.destroy', $rutina))
@@ -178,4 +179,38 @@ test('users without a management role cannot create tasks from a routine', funct
         ->assertForbidden();
 
     expect(Tarea::count())->toBe(0);
+});
+
+test('routine writes require an operations role before validating the payload', function () {
+    $rutina = Rutina::factory()->create();
+
+    $this->actingAs(User::factory()->create())->postJson(route('rutinas.store'), [])->assertForbidden();
+    $this->putJson(route('rutinas.update', $rutina), [])->assertForbidden();
+    $this->postJson(route('rutinas.tareas.store', $rutina), [])->assertForbidden();
+});
+
+test('a task cannot be created by hand when the routine responsible person is inactive', function () {
+    $rutina = Rutina::factory()->create([
+        'asignada_a_personal_id' => Personal::factory()->inactivo()->create()->id,
+    ]);
+
+    $this->actingAs(User::factory()->encargadoOperativo()->create())
+        ->from(route('rutinas.index'))
+        ->post(route('rutinas.tareas.store', $rutina), ['fecha' => '2026-12-12'])
+        ->assertRedirect(route('rutinas.index'))
+        ->assertSessionHasErrors([
+            'fecha' => 'El responsable de la rutina está inactivo. Edita la rutina y asigna a otra persona.',
+        ]);
+
+    $this->assertDatabaseCount('tareas', 0);
+});
+
+test('creating a task by hand requires a date and time in the expected formats', function () {
+    $rutina = Rutina::factory()->create();
+
+    $this->actingAs(User::factory()->encargadoOperativo()->create())
+        ->post(route('rutinas.tareas.store', $rutina), ['fecha' => '12/12/2026', 'hora' => '09:30:00'])
+        ->assertSessionHasErrors(['fecha', 'hora']);
+
+    $this->assertDatabaseCount('tareas', 0);
 });

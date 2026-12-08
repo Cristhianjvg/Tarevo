@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Services\TareaBitacoraService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -83,10 +82,5 @@ class Tarea extends Model
     public function bitacoras(): HasMany
     {
         return $this->hasMany(TareaBitacora::class);
-    }
-
-    public function registrarCambioDeEstado(User $usuario, ?string $estadoAnterior, string $estadoNuevo): void
-    {
-        app(TareaBitacoraService::class)->registrarCambioDeEstado($this, $usuario, $estadoAnterior, $estadoNuevo);
     }
 }

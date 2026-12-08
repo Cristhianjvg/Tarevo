@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Actividad que se repite. Es un molde: cada día que le toca se crea a partir
@@ -136,55 +135,6 @@ class Rutina extends Model
                 && ($fecha->year - $inicio->year) % $intervalo === 0,
             default => false,
         };
-    }
-
-    /**
-     * Crea la tarea de $fecha si a la rutina le toca ese día y todavía no la tiene.
-     */
-    public function generarTareaPara(CarbonInterface $fecha): ?Tarea
-    {
-        if (! $this->correspondeA($fecha) || $this->tieneTareaPara($fecha)) {
-            return null;
-        }
-
-        return $this->crearTarea($fecha, $this->hora_programada, $this->creador);
-    }
-
-    public function tieneTareaPara(CarbonInterface $fecha): bool
-    {
-        return $this->tareas()->whereDate('programada_para', $fecha->toDateString())->exists();
-    }
-
-    /**
-     * Crea una tarea pendiente con los datos de la rutina, le toque o no ese día.
-     */
-    public function crearTarea(CarbonInterface $fecha, ?string $hora, User $autor): Tarea
-    {
-        return DB::transaction(function () use ($fecha, $hora, $autor): Tarea {
-            $programadaPara = $fecha->copy()->startOfDay();
-
-            if ($hora) {
-                $programadaPara = $programadaPara->setTimeFromTimeString($hora);
-            }
-
-            $tarea = $this->tareas()->create([
-                'creada_por_user_id' => $autor->id,
-                'asignada_a_personal_id' => $this->asignada_a_personal_id,
-                'instalacion_id' => $this->instalacion_id,
-                'tipo_tarea_id' => $this->tipo_tarea_id,
-                'titulo' => $this->nombre,
-                'descripcion' => $this->descripcion,
-                'programada_para' => $programadaPara,
-                'prioridad' => $this->prioridad,
-                'duracion_minutos' => $this->duracion_minutos,
-                'estado' => 'pendiente',
-            ]);
-
-            $tarea->registrarCambioDeEstado($autor, null, 'pendiente');
-            $this->update(['ultima_ejecucion' => now()]);
-
-            return $tarea;
-        });
     }
 
     /**
