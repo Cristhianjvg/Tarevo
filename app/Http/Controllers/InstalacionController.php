@@ -2,58 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreInstalacionRequest;
+use App\Http\Requests\UpdateInstalacionRequest;
 use App\Models\Instalacion;
-use App\Models\User;
+use App\Services\InstalacionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class InstalacionController extends Controller
 {
-    public function index(Request $request): View
+    public function __construct(private InstalacionService $instalacionService) {}
+
+    public function index(): View
     {
-        $instalaciones = Instalacion::with('responsable.personal')
-            ->orderBy('nombre')
-            ->paginate(15);
-
-        $responsables = User::with('personal')->get()->sortBy('nombre')->values();
-
-        return view('instalaciones.index', compact('instalaciones', 'responsables'));
+        return view('instalaciones.index', $this->instalacionService->getAll());
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreInstalacionRequest $request): RedirectResponse
     {
-        $validatedData = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string',
-            'direccion' => 'nullable|string|max:350',
-        ]);
-
-        Instalacion::create($validatedData);
+        $this->instalacionService->create($request->validated());
 
         return redirect()->route('instalaciones.index')->with('success', 'Instalación creada exitosamente.');
     }
 
-    public function update(Request $request, Instalacion $instalacion): RedirectResponse
+    public function update(UpdateInstalacionRequest $request, Instalacion $instalacion): RedirectResponse
     {
-        $validatedData = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string',
-            'direccion' => 'nullable|string|max:350',
-        ]);
-
-        $instalacion->update($validatedData);
+        $this->instalacionService->update($instalacion, $request->validated());
 
         return redirect()->route('instalaciones.index')->with('success', 'Instalación actualizada exitosamente.');
     }
 
-    public function destroy(Request $request, Instalacion $instalacion): RedirectResponse
+    public function destroy(Instalacion $instalacion): RedirectResponse
     {
         try {
-            $instalacion->delete();
+            $this->instalacionService->delete($instalacion);
         } catch (QueryException) {
             return redirect()->route('instalaciones.index')
                 ->with('error', 'No se puede eliminar: la instalación tiene tareas o rutinas asociadas.');
