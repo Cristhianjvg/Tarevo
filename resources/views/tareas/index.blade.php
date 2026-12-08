@@ -49,6 +49,26 @@
 
     <section class="sw-card sw-list-card">
         <div class="sw-list-toolbar">
+            <form action="{{ route('tareas.index') }}" method="GET" class="sw-list-search" aria-label="Filtrar tareas">
+                <div class="sw-list-filter-row">
+                    <div class="sw-list-filter-control">
+                        <label class="sw-list-search-label" for="tareas_fecha">Fecha programada</label>
+                        <input class="sw-input" id="tareas_fecha" name="fecha" type="date" value="{{ $fecha }}" required>
+                    </div>
+                    <div class="sw-list-filter-actions">
+                        <button type="submit" class="sw-btn sw-btn-primary sw-btn-sm">Filtrar</button>
+                        <a href="{{ route('tareas.index') }}" class="sw-btn sw-btn-ghost sw-btn-sm">Hoy</a>
+                        <a href="{{ route('tareas.index', ['sin_fecha' => 1]) }}" class="sw-btn sw-btn-ghost sw-btn-sm"
+                           @if ($fecha === null) aria-current="page" @endif>Sin fecha</a>
+                    </div>
+                </div>
+                @error('fecha')
+                    <span class="sw-hint-error">{{ $message }}</span>
+                @enderror
+                @error('sin_fecha')
+                    <span class="sw-hint-error">{{ $message }}</span>
+                @enderror
+            </form>
             <div class="sw-list-meta">
                 <span class="sw-list-count">{{ $tareas->total() }} registros</span>
             </div>
@@ -191,7 +211,7 @@
                             <td colspan="6">
                                 <span class="sw-empty-state">
                                     <i class="fa-solid fa-list-check" aria-hidden="true"></i>
-                                    No hay tareas registradas.
+                                    {{ $fecha === null ? 'No hay tareas sin fecha.' : 'No hay tareas programadas para esta fecha.' }}
                                 </span>
                             </td>
                         </tr>

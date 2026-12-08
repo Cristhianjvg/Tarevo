@@ -70,7 +70,7 @@ test('an invalid status is rejected', function () {
 });
 
 test('the task list shows the quick action for each status', function (string $estado, string $accion) {
-    crearTarea($this->user, ['estado' => $estado]);
+    crearTarea($this->user, ['estado' => $estado, 'programada_para' => today()]);
 
     $this->actingAs($this->user)
         ->get(route('tareas.index'))

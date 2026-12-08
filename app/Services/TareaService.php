@@ -7,6 +7,7 @@ use App\Models\Personal;
 use App\Models\Tarea;
 use App\Models\TipoTarea;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class TareaService
@@ -14,16 +15,28 @@ class TareaService
     public function __construct(private TareaBitacoraService $bitacora) {}
 
     /** @return array<string, mixed> */
-    public function getAll(): array
+    public function getAll(?CarbonInterface $fecha): array
     {
-        $tareas = Tarea::with(['responsable', 'instalacion', 'tipoTarea'])
-            ->orderByRaw('programada_para is null')
+        $consulta = Tarea::with(['responsable', 'instalacion', 'tipoTarea']);
+
+        if ($fecha === null) {
+            $consulta->whereNull('programada_para');
+        } else {
+            $inicio = $fecha->copy()->startOfDay();
+            $consulta->where('programada_para', '>=', $inicio)
+                ->where('programada_para', '<', $inicio->copy()->addDay());
+        }
+
+        $tareas = $consulta
             ->orderBy('programada_para')
             ->orderBy('titulo')
-            ->paginate(15);
+            ->orderBy('id')
+            ->paginate(15)
+            ->appends($fecha === null ? ['sin_fecha' => 1] : ['fecha' => $fecha->toDateString()]);
 
         return [
             'tareas' => $tareas,
+            'fecha' => $fecha?->toDateString(),
             'instalaciones' => Instalacion::orderBy('nombre')->get(['id', 'nombre']),
             'tiposTarea' => TipoTarea::orderBy('nombre')->get(['id', 'nombre']),
             'responsables' => Personal::activo()->orderBy('nombre')->get(['id', 'nombre']),

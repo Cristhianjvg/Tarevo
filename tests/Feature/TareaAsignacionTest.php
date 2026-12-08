@@ -6,6 +6,7 @@ use App\Models\Tarea;
 use App\Models\TipoTarea;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Carbon;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -64,6 +65,7 @@ test('the task list shows the responsible person and the priority', function () 
         'asignada_a_personal_id' => Personal::factory()->create(['nombre' => 'Klever Jiménez'])->id,
         'prioridad' => 'alta',
         'duracion_minutos' => 45,
+        'programada_para' => today(),
     ]);
 
     $this->actingAs($usuario)
@@ -76,8 +78,65 @@ test('the task list shows the responsible person and the priority', function () 
 
 test('the task list keeps quotes and markup intact in the data used to edit or duplicate', function () {
     $this->actingAs(User::factory()->create())
-        ->post(route('tareas.store'), datosDeTarea(['descripcion' => 'Revisar la puerta "norte" <b>hoy</b>']));
+        ->post(route('tareas.store'), datosDeTarea([
+            'descripcion' => 'Revisar la puerta "norte" <b>hoy</b>',
+            'programada_para' => today()->toDateString(),
+        ]));
 
     $this->get(route('tareas.index'))
         ->assertSee('data-descripcion="Revisar la puerta &quot;norte&quot; &lt;b&gt;hoy&lt;/b&gt;"', false);
+});
+
+test('the task list defaults to today and can show another scheduled date', function () {
+    $this->travelTo(Carbon::parse('2026-12-08 10:00:00'));
+    $usuario = User::factory()->create();
+
+    crearTarea($usuario, ['titulo' => 'Tarea de medianoche', 'programada_para' => '2026-12-08 00:00:00']);
+    crearTarea($usuario, ['titulo' => 'Tarea de la noche', 'programada_para' => '2026-12-08 23:59:59']);
+    crearTarea($usuario, ['titulo' => 'Tarea de mañana', 'programada_para' => '2026-12-09 00:00:00']);
+    crearTarea($usuario, ['titulo' => 'Tarea pendiente de programar']);
+
+    $this->actingAs($usuario)->get(route('tareas.index'))
+        ->assertOk()
+        ->assertSee('value="2026-12-08"', false)
+        ->assertSeeInOrder(['Tarea de medianoche', 'Tarea de la noche'])
+        ->assertDontSee('Tarea de mañana')
+        ->assertDontSee('Tarea pendiente de programar');
+
+    $this->get(route('tareas.index', ['fecha' => '2026-12-09']))
+        ->assertOk()
+        ->assertSee('value="2026-12-09"', false)
+        ->assertSee('Tarea de mañana')
+        ->assertDontSee('Tarea de medianoche');
+
+    $this->get(route('tareas.index', ['sin_fecha' => 1]))
+        ->assertOk()
+        ->assertSee('Tarea pendiente de programar')
+        ->assertDontSee('Tarea de mañana');
+});
+
+test('the selected date stays in task pagination links', function () {
+    $usuario = User::factory()->create();
+
+    for ($numero = 1; $numero <= 16; $numero++) {
+        crearTarea($usuario, [
+            'titulo' => sprintf('Mantenimiento %02d', $numero),
+            'programada_para' => '2026-12-10 08:00:00',
+        ]);
+    }
+
+    $this->actingAs($usuario)->get(route('tareas.index', ['fecha' => '2026-12-10']))
+        ->assertSee('fecha=2026-12-10&amp;page=2', false)
+        ->assertDontSee('Mantenimiento 16');
+
+    $this->get(route('tareas.index', ['fecha' => '2026-12-10', 'page' => 2]))
+        ->assertSee('Mantenimiento 16')
+        ->assertDontSee('Mantenimiento 01');
+});
+
+test('the task list rejects an invalid date', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('tareas.index', ['fecha' => '2026-02-30']))
+        ->assertRedirect(route('tareas.index'))
+        ->assertSessionHasErrors(['fecha' => 'Selecciona una fecha válida.']);
 });

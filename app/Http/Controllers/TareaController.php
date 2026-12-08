@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CambiarEstadoTareaRequest;
+use App\Http\Requests\ListarTareasRequest;
 use App\Http\Requests\StoreTareaRequest;
 use App\Http\Requests\UpdateTareaRequest;
 use App\Models\Tarea;
@@ -14,9 +15,13 @@ class TareaController extends Controller
 {
     public function __construct(private TareaService $tareaService) {}
 
-    public function index(): View
+    public function index(ListarTareasRequest $request): View
     {
-        return view('tareas.index', $this->tareaService->getAll());
+        $fecha = $request->boolean('sin_fecha')
+            ? null
+            : ($request->date('fecha', '!Y-m-d') ?? today());
+
+        return view('tareas.index', $this->tareaService->getAll($fecha));
     }
 
     public function store(StoreTareaRequest $request): RedirectResponse
