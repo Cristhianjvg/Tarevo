@@ -53,3 +53,5 @@ Route::patch('/tarea/{tarea}/estado', [TareaController::class, 'cambiarEstado'])
 Route::delete('/tarea/{tarea}', [TareaController::class, 'destroy'])->middleware('auth')->name('tareas.destroy');
 Route::get('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'index'])->middleware('auth')->name('tareas.bitacora.index');
 Route::post('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'store'])->middleware('auth')->name('tareas.bitacora.store');
+Route::get('/tarea/{tarea}/bitacora/{bitacora}/foto', [TareaBitacoraController::class, 'foto'])
+    ->middleware('auth')->scopeBindings()->name('tareas.bitacora.foto');

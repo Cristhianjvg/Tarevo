@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'estado_anterior',
     'estado_nuevo',
     'nota',
+    'foto_evidencia',
 ])]
 class TareaBitacora extends Model
 {

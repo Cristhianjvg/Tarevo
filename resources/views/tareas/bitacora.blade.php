@@ -28,23 +28,35 @@
     @endif
 
     <section class="sw-card sw-mb-4">
-        <form action="{{ route('tareas.bitacora.store', $tarea) }}" method="POST">
+        <form action="{{ route('tareas.bitacora.store', $tarea) }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="sw-field">
-                <label class="sw-label" for="bitacora_nota">Agregar nota</label>
+                <label class="sw-label" for="bitacora_nota">Nota</label>
                 <textarea class="sw-textarea @error('nota') sw-error @enderror" id="bitacora_nota" name="nota"
-                          rows="3" maxlength="2000" required
+                          rows="3" maxlength="2000"
                           placeholder="Qué se hizo, qué se encontró o qué falta">{{ old('nota') }}</textarea>
                 @error('nota')
                     <span class="sw-hint-error">{{ $message }}</span>
                 @enderror
             </div>
 
+            <div class="sw-field">
+                <label class="sw-label" for="bitacora_foto">Foto de evidencia</label>
+                <input class="sw-input @error('foto') sw-error @enderror" id="bitacora_foto" name="foto"
+                       type="file" accept="image/jpeg,image/png,image/webp"
+                       aria-describedby="bitacora_foto_ayuda @error('foto') bitacora_foto_error @enderror"
+                       @error('foto') aria-invalid="true" @enderror>
+                <span class="sw-hint" id="bitacora_foto_ayuda">Puedes agregar una nota, una foto o ambas. JPG, PNG o WebP, hasta 5 MB.</span>
+                @error('foto')
+                    <span class="sw-hint-error" id="bitacora_foto_error">{{ $message }}</span>
+                @enderror
+            </div>
+
             <div class="sw-form-actions">
                 <button type="submit" class="sw-btn sw-btn-primary">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Guardar nota</span>
+                    <span>Agregar a la bitácora</span>
                 </button>
             </div>
         </form>
@@ -74,7 +86,9 @@
 
                         <div class="sw-activity-body">
                             <span class="sw-activity-title">
-                                @if (! $bitacora->esCambioDeEstado())
+                                @if ($bitacora->foto_evidencia)
+                                    Evidencia fotográfica
+                                @elseif (! $bitacora->esCambioDeEstado())
                                     Nota
                                 @elseif ($bitacora->estado_anterior === null)
                                     Tarea creada
@@ -89,6 +103,13 @@
                             </span>
                             @if ($bitacora->nota)
                                 <p class="sw-card-body sw-mt-1 sw-mb-0">{!! nl2br(e($bitacora->nota)) !!}</p>
+                            @endif
+                            @if ($bitacora->foto_evidencia)
+                                <a class="sw-btn sw-btn-ghost sw-btn-sm sw-mt-1"
+                                   href="{{ route('tareas.bitacora.foto', [$tarea, $bitacora]) }}">
+                                    <i class="fa-solid fa-image" aria-hidden="true"></i>
+                                    <span>Ver foto</span>
+                                </a>
                             @endif
                         </div>
                     </div>

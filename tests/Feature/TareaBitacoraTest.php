@@ -7,7 +7,9 @@ use App\Models\TareaBitacora;
 use App\Models\TipoTarea;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -147,4 +149,88 @@ test('deleting a task deletes its log', function () {
     $this->actingAs($this->user)->delete(route('tareas.destroy', $tarea));
 
     expect(TareaBitacora::count())->toBe(0);
+});
+
+test('evidence can be attached with or without a note and only viewed via its own task', function (?string $nota) {
+    $disco = Storage::fake('local');
+    $tarea = crearTarea($this->user);
+    $otraTarea = crearTarea($this->user);
+    $foto = UploadedFile::fake()->image('evidencia.jpg');
+
+    $this->actingAs($this->user)
+        ->post(route('tareas.bitacora.store', $tarea), ['nota' => $nota, 'foto' => $foto])
+        ->assertRedirect(route('tareas.bitacora.index', $tarea))
+        ->assertSessionHasNoErrors();
+
+    $entrada = $tarea->bitacoras()->sole();
+    $disco->assertExists($entrada->foto_evidencia);
+    expect($entrada->nota)->toBe($nota);
+
+    $url = route('tareas.bitacora.foto', [$tarea, $entrada]);
+
+    $this->get(route('tareas.bitacora.index', $tarea))->assertSee($url);
+    $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    $this->get(route('tareas.bitacora.foto', [$otraTarea, $entrada]))->assertNotFound();
+
+    auth()->logout();
+    $this->get($url)->assertRedirect(route('login'));
+})->with([
+    'without a note' => [null],
+    'with a note' => ['Se reparó la luminaria.'],
+]);
+
+test('invalid evidence files are rejected without adding a log entry', function (string $caso) {
+    $disco = Storage::fake('local');
+    $tarea = crearTarea($this->user);
+    $texto = UploadedFile::fake()->createWithContent('entrada.txt', 'no es una imagen');
+    $foto = match ($caso) {
+        'invalid' => new UploadedFile(
+            $texto->getPathname(),
+            'evidencia.jpg',
+            'image/jpeg',
+            test: true,
+        ),
+        'too large' => UploadedFile::fake()->image('evidencia.png')->size(5121),
+    };
+
+    $this->actingAs($this->user)->post(route('tareas.bitacora.store', $tarea), [
+        'nota' => 'Revisado.',
+        'foto' => $foto,
+    ])->assertSessionHasErrors('foto');
+
+    $this->assertDatabaseCount('tarea_bitacoras', 0);
+    expect($disco->allFiles())->toBeEmpty();
+})->with(['invalid', 'too large']);
+
+test('an uploaded photo is removed if its log entry cannot be saved', function () {
+    $disco = Storage::fake('local');
+    $tarea = crearTarea($this->user);
+
+    TareaBitacora::creating(static function (): never {
+        throw new RuntimeException('Error al guardar la bitácora.');
+    });
+
+    $this->actingAs($this->user)->post(route('tareas.bitacora.store', $tarea), [
+        'foto' => UploadedFile::fake()->image('evidencia.jpg'),
+    ])->assertInternalServerError();
+
+    $this->assertDatabaseCount('tarea_bitacoras', 0);
+    expect($disco->allFiles())->toBeEmpty();
+});
+
+test('deleting a task removes its stored evidence', function () {
+    $disco = Storage::fake('local');
+    $tarea = crearTarea($this->user);
+
+    $this->actingAs($this->user)->post(route('tareas.bitacora.store', $tarea), [
+        'foto' => UploadedFile::fake()->image('evidencia.jpg'),
+    ])->assertSessionHasNoErrors();
+
+    $ruta = $tarea->bitacoras()->sole()->foto_evidencia;
+    $disco->assertExists($ruta);
+
+    $this->delete(route('tareas.destroy', $tarea))->assertRedirect(route('tareas.index'));
+
+    $this->assertModelMissing($tarea);
+    $disco->assertMissing($ruta);
 });

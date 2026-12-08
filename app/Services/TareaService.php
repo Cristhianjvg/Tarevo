@@ -66,6 +66,13 @@ class TareaService
 
     public function delete(Tarea $tarea): void
     {
-        $tarea->delete();
+        DB::transaction(function () use ($tarea): void {
+            $actual = Tarea::query()->lockForUpdate()->findOrFail($tarea->id);
+            $fotos = $actual->bitacoras()->whereNotNull('foto_evidencia')->pluck('foto_evidencia')->all();
+
+            if ($actual->delete()) {
+                DB::afterCommit(fn () => $this->bitacora->eliminarFotos($fotos));
+            }
+        }, 3);
     }
 }

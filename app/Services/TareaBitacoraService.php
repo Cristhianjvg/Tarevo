@@ -5,6 +5,12 @@ namespace App\Services;
 use App\Models\Tarea;
 use App\Models\TareaBitacora;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
 
 class TareaBitacoraService
 {
@@ -23,12 +29,42 @@ class TareaBitacoraService
         ];
     }
 
-    public function create(Tarea $tarea, User $usuario, string $nota): TareaBitacora
+    public function create(Tarea $tarea, User $usuario, ?string $nota, ?UploadedFile $foto = null): TareaBitacora
     {
-        return $tarea->bitacoras()->create([
+        $datos = [
             'user_id' => $usuario->id,
             'nota' => $nota,
-        ]);
+        ];
+
+        if ($foto === null) {
+            return $tarea->bitacoras()->create($datos);
+        }
+
+        $ruta = $foto->store('evidencias-tareas', 'local');
+
+        if ($ruta === false) {
+            throw ValidationException::withMessages(['foto' => 'No se pudo guardar la foto. Inténtalo de nuevo.']);
+        }
+
+        try {
+            return DB::transaction(function () use ($tarea, $datos, $ruta): TareaBitacora {
+                $actual = Tarea::query()->lockForUpdate()->findOrFail($tarea->id);
+
+                return $actual->bitacoras()->create([...$datos, 'foto_evidencia' => $ruta]);
+            }, 3);
+        } catch (Throwable $error) {
+            $this->eliminarFotos([$ruta]);
+
+            throw $error;
+        }
+    }
+
+    /** @param list<string> $rutas */
+    public function eliminarFotos(array $rutas): void
+    {
+        if ($rutas !== [] && ! Storage::disk('local')->delete($rutas)) {
+            report(new RuntimeException('No se pudieron eliminar todas las fotos de evidencia.'));
+        }
     }
 
     /**
