@@ -30,4 +30,20 @@ class TareaBitacoraService
             'nota' => $nota,
         ]);
     }
+
+    /**
+     * Agrega a la bitácora el paso de la tarea a $estadoNuevo, si cambió.
+     */
+    public function registrarCambioDeEstado(Tarea $tarea, User $usuario, ?string $estadoAnterior, string $estadoNuevo): void
+    {
+        if ($estadoAnterior === $estadoNuevo) {
+            return;
+        }
+
+        $tarea->bitacoras()->create([
+            'user_id' => $usuario->id,
+            'estado_anterior' => $estadoAnterior,
+            'estado_nuevo' => $estadoNuevo,
+        ]);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TareaBitacoraService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -84,19 +85,8 @@ class Tarea extends Model
         return $this->hasMany(TareaBitacora::class);
     }
 
-    /**
-     * Agrega a la bitácora el paso de la tarea a $estadoNuevo, si cambió.
-     */
     public function registrarCambioDeEstado(User $usuario, ?string $estadoAnterior, string $estadoNuevo): void
     {
-        if ($estadoAnterior === $estadoNuevo) {
-            return;
-        }
-
-        $this->bitacoras()->create([
-            'user_id' => $usuario->id,
-            'estado_anterior' => $estadoAnterior,
-            'estado_nuevo' => $estadoNuevo,
-        ]);
+        app(TareaBitacoraService::class)->registrarCambioDeEstado($this, $usuario, $estadoAnterior, $estadoNuevo);
     }
 }

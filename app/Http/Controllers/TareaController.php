@@ -2,124 +2,50 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Instalacion;
-use App\Models\Personal;
+use App\Http\Requests\CambiarEstadoTareaRequest;
+use App\Http\Requests\StoreTareaRequest;
+use App\Http\Requests\UpdateTareaRequest;
 use App\Models\Tarea;
-use App\Models\TipoTarea;
-use Illuminate\Database\Eloquent\Collection;
+use App\Services\TareaService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TareaController extends Controller
 {
+    public function __construct(private TareaService $tareaService) {}
+
     public function index(): View
     {
-        $tareas = Tarea::with(['responsable', 'instalacion', 'tipoTarea'])
-            ->orderByRaw('programada_para is null')
-            ->orderBy('programada_para')
-            ->orderBy('titulo')
-            ->paginate(15);
-
-        return view('tareas.index', [
-            'tareas' => $tareas,
-            'instalaciones' => Instalacion::orderBy('nombre')->get(['id', 'nombre']),
-            'tiposTarea' => TipoTarea::orderBy('nombre')->get(['id', 'nombre']),
-            'responsables' => $this->responsables(),
-        ]);
+        return view('tareas.index', $this->tareaService->getAll());
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreTareaRequest $request): RedirectResponse
     {
-        $tarea = Tarea::create([
-            ...$this->validarTarea($request),
-            'creada_por_user_id' => $request->user()->id,
-        ]);
-
-        $tarea->registrarCambioDeEstado($request->user(), null, 'pendiente');
+        $this->tareaService->create($request->validated(), $request->user());
 
         return redirect()->route('tareas.index')->with('success', 'Tarea creada exitosamente.');
     }
 
-    public function update(Request $request, Tarea $tarea): RedirectResponse
+    public function update(UpdateTareaRequest $request, Tarea $tarea): RedirectResponse
     {
-        $datos = $this->validarTarea($request, true);
-        $datos['realizada_en'] = $this->fechaDeRealizacion($tarea, $datos['estado']);
-        $estadoAnterior = $tarea->estado;
-
-        $tarea->update($datos);
-        $tarea->registrarCambioDeEstado($request->user(), $estadoAnterior, $datos['estado']);
+        $this->tareaService->update($tarea, $request->validated(), $request->user());
 
         return redirect()->route('tareas.index')->with('success', 'Tarea actualizada exitosamente.');
     }
 
-    public function cambiarEstado(Request $request, Tarea $tarea): RedirectResponse
+    public function cambiarEstado(CambiarEstadoTareaRequest $request, Tarea $tarea): RedirectResponse
     {
-        $estado = $request->validate([
-            'estado' => ['required', Rule::in(array_keys(Tarea::ESTADOS))],
-        ])['estado'];
+        $estado = $request->validated('estado');
 
-        $estadoAnterior = $tarea->estado;
-
-        $tarea->update([
-            'estado' => $estado,
-            'realizada_en' => $this->fechaDeRealizacion($tarea, $estado),
-        ]);
-        $tarea->registrarCambioDeEstado($request->user(), $estadoAnterior, $estado);
+        $this->tareaService->cambiarEstado($tarea, $estado, $request->user());
 
         return back()->with('success', "Tarea «{$tarea->titulo}» marcada como ".mb_strtolower(Tarea::ESTADOS[$estado]).'.');
     }
 
-    public function destroy(Request $request, Tarea $tarea): RedirectResponse
+    public function destroy(Tarea $tarea): RedirectResponse
     {
-        $tarea->delete();
+        $this->tareaService->delete($tarea);
 
         return redirect()->route('tareas.index')->with('success', 'Tarea eliminada exitosamente.');
-    }
-
-    /**
-     * Conserva la fecha de realización original si la tarea ya estaba completada.
-     */
-    private function fechaDeRealizacion(Tarea $tarea, string $estado): ?Carbon
-    {
-        return $estado === 'completada' ? ($tarea->realizada_en ?? now()) : null;
-    }
-
-    /**
-     * Personas activas del personal, las únicas a quienes se puede asignar una tarea.
-     *
-     * @return Collection<int, Personal>
-     */
-    private function responsables(): Collection
-    {
-        return Personal::activo()->orderBy('nombre')->get(['id', 'nombre']);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function validarTarea(Request $request, bool $conEstado = false): array
-    {
-        $reglas = [
-            'titulo' => ['required', 'string', 'max:255'],
-            'descripcion' => ['nullable', 'string'],
-            'instalacion_id' => ['required', 'integer', Rule::exists('instalaciones', 'id')],
-            'tipo_tarea_id' => ['required', 'integer', Rule::exists('tipos_tarea', 'id')],
-            'asignada_a_personal_id' => ['required', 'integer', Rule::exists('personal', 'id')->where('activo', true)],
-            'prioridad' => ['required', Rule::in(array_keys(Tarea::PRIORIDADES))],
-            'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:1440'],
-            'programada_para' => ['nullable', 'date'],
-        ];
-
-        if ($conEstado) {
-            $reglas['estado'] = ['required', Rule::in(array_keys(Tarea::ESTADOS))];
-        }
-
-        return $request->validate($reglas, [
-            'asignada_a_personal_id.required' => 'Selecciona al responsable de la tarea.',
-            'asignada_a_personal_id.exists' => 'Selecciona una persona activa del personal.',
-        ]);
     }
 }

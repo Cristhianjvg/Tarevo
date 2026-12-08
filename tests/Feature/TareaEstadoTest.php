@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\TareaBitacora;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -81,3 +82,67 @@ test('the task list shows the quick action for each status', function (string $e
     'completed' => ['completada', 'Reabrir'],
     'cancelled' => ['cancelada', 'Reabrir'],
 ]);
+
+test('marking an already completed task as completed preserves its original completion date', function () {
+    $tarea = crearTarea($this->user, [
+        'estado' => 'completada',
+        'realizada_en' => '2026-12-01 09:00:00',
+    ]);
+
+    $this->actingAs($this->user)
+        ->patch(route('tareas.estado', $tarea), ['estado' => 'completada'])
+        ->assertSessionHasNoErrors();
+
+    expect($tarea->fresh()->realizada_en->toDateTimeString())->toBe('2026-12-01 09:00:00');
+});
+
+test('editing an already completed task preserves its original completion date', function () {
+    $tarea = crearTarea($this->user, [
+        'estado' => 'completada',
+        'realizada_en' => '2026-12-01 09:00:00',
+        'asignada_a_personal_id' => $this->user->personal_id,
+    ]);
+
+    $this->actingAs($this->user)
+        ->put(route('tareas.update', $tarea), [
+            'titulo' => 'Limpiar graderías y pasillos',
+            'estado' => 'completada',
+            'prioridad' => 'media',
+            'instalacion_id' => $tarea->instalacion_id,
+            'tipo_tarea_id' => $tarea->tipo_tarea_id,
+            'asignada_a_personal_id' => $tarea->asignada_a_personal_id,
+        ])->assertRedirect(route('tareas.index'))
+        ->assertSessionHasNoErrors();
+
+    expect($tarea->fresh()->realizada_en->toDateTimeString())->toBe('2026-12-01 09:00:00');
+});
+
+test('a task write is rolled back if the status log cannot be saved', function (string $accion) {
+    $tarea = crearTarea($this->user, ['asignada_a_personal_id' => $this->user->personal_id]);
+    $datos = [
+        'titulo' => 'Limpiar graderías y pasillos',
+        'estado' => 'completada',
+        'prioridad' => 'media',
+        'instalacion_id' => $tarea->instalacion_id,
+        'tipo_tarea_id' => $tarea->tipo_tarea_id,
+        'asignada_a_personal_id' => $tarea->asignada_a_personal_id,
+    ];
+
+    TareaBitacora::creating(static function (): never {
+        throw new RuntimeException('Error al guardar la bitácora.');
+    });
+
+    $this->actingAs($this->user);
+    $respuesta = match ($accion) {
+        'store' => $this->post(route('tareas.store'), $datos),
+        'update' => $this->put(route('tareas.update', $tarea), $datos),
+        'estado' => $this->patch(route('tareas.estado', $tarea), ['estado' => 'completada']),
+    };
+
+    $respuesta->assertInternalServerError();
+    $this->assertDatabaseCount('tareas', 1);
+    expect($tarea->fresh())
+        ->titulo->toBe($tarea->titulo)
+        ->estado->toBe('pendiente')
+        ->realizada_en->toBeNull();
+})->with(['store', 'update', 'estado']);
