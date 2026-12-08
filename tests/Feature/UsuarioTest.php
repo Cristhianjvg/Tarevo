@@ -126,3 +126,61 @@ test('a supervisor cannot delete their own user', function () {
 
     expect(User::find($supervisor->id))->not->toBeNull();
 });
+
+test('user writes require a supervisor before validating the payload', function () {
+    $usuario = User::factory()->encargadoOperativo()->create();
+
+    $this->actingAs($usuario)->postJson(route('usuarios.store'), [])->assertForbidden();
+    $this->putJson(route('usuarios.update', $usuario), [])->assertForbidden();
+});
+
+test('editing a user can replace their roles while keeping their person and password', function () {
+    $this->seed(RolesSeeder::class);
+    $usuario = User::factory()->encargadoOperativo()->create();
+    $rol = Rol::firstWhere('slug', 'supervisor');
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->put(route('usuarios.update', $usuario), [
+            'personal_id' => Personal::factory()->create()->id,
+            'username' => 'nuevo-usuario',
+            'email' => $usuario->email,
+            'roles' => [$rol->id],
+        ])->assertRedirect(route('usuarios.index'))
+        ->assertSessionHas('success', 'Usuario actualizado exitosamente.');
+
+    $actualizado = $usuario->fresh();
+    expect($actualizado->username)->toBe('nuevo-usuario')
+        ->and($actualizado->personal_id)->toBe($usuario->personal_id)
+        ->and($actualizado->password)->toBe($usuario->password)
+        ->and($actualizado->roles->modelKeys())->toBe([$rol->id]);
+});
+
+test('a user who created a task cannot be deleted', function () {
+    $usuario = User::factory()->create();
+    crearTarea($usuario);
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->delete(route('usuarios.destroy', $usuario))
+        ->assertRedirect(route('usuarios.index'))
+        ->assertSessionHas('error', 'No se puede eliminar: el usuario creó tareas o rutinas.');
+
+    $this->assertModelExists($usuario);
+});
+
+test('a user is not saved if attaching the roles fails', function () {
+    $supervisor = User::factory()->supervisor()->create();
+    $rol = $supervisor->roles()->sole();
+    $personal = Personal::factory()->create();
+
+    $this->actingAs($supervisor)
+        ->post(route('usuarios.store'), [
+            'personal_id' => $personal->id,
+            'username' => 'nuevo-usuario',
+            'email' => 'nuevo@tarevo.test',
+            'password' => 'clave-segura',
+            'password_confirmation' => 'clave-segura',
+            'roles' => [$rol->id, $rol->id],
+        ])->assertInternalServerError();
+
+    $this->assertDatabaseMissing('users', ['personal_id' => $personal->id]);
+});

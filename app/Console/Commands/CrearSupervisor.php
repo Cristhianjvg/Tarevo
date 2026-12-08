@@ -2,13 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\User;
+use App\Services\UsuarioService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 use function Laravel\Prompts\password;
@@ -18,7 +15,7 @@ use function Laravel\Prompts\text;
 #[Description('Agrega una persona al personal y le crea un usuario con el rol de supervisor (por ejemplo, el primero en producción)')]
 class CrearSupervisor extends Command
 {
-    public function handle(): int
+    public function handle(UsuarioService $usuarioService): int
     {
         $datos = [
             'nombre' => text(label: 'Nombre completo', required: true),
@@ -49,28 +46,7 @@ class CrearSupervisor extends Command
             return self::FAILURE;
         }
 
-        $usuario = DB::transaction(function () use ($datos): User {
-            $rolSupervisor = Rol::firstOrCreate(
-                ['slug' => 'supervisor'],
-                [
-                    'nombre' => 'Supervisor',
-                    'descripcion' => 'Supervisa la gestión de las instalaciones.',
-                ],
-            );
-
-            $personal = Personal::create(['nombre' => $datos['nombre']]);
-
-            $usuario = User::create([
-                'personal_id' => $personal->id,
-                'username' => $datos['username'],
-                'email' => $datos['email'],
-                'password' => $datos['password'],
-            ]);
-
-            $usuario->roles()->attach($rolSupervisor->id);
-
-            return $usuario;
-        });
+        $usuario = $usuarioService->crearSupervisor($validador->validated());
 
         $this->info("Supervisor {$usuario->email} creado correctamente.");
 
