@@ -44,6 +44,7 @@ Route::get('/rutinas', [RutinaController::class, 'index'])->middleware('auth')->
 Route::post('/rutinas', [RutinaController::class, 'store'])->middleware('auth')->name('rutinas.store');
 Route::put('/rutinas/{rutina}', [RutinaController::class, 'update'])->middleware('auth')->name('rutinas.update');
 Route::delete('/rutinas/{rutina}', [RutinaController::class, 'destroy'])->middleware('auth')->name('rutinas.destroy');
+Route::post('/rutinas/{rutina}/tarea', [RutinaController::class, 'crearTarea'])->middleware('auth')->name('rutinas.tareas.store');
 
 Route::get('/tarea', [TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
 Route::post('/tarea', [TareaController::class, 'store'])->middleware('auth')->name('tareas.store');

@@ -77,6 +77,13 @@
                             </td>
                             <td class="sw-text-center sw-table-sticky-col">
                                 <div class="sw-table-actions">
+                                    <button type="button" class="sw-bico sw-bico-info" title="Crear tarea" aria-label="Crear tarea"
+                                            data-action="{{ route('rutinas.tareas.store', $rutina) }}"
+                                            data-nombre="{{ $rutina->nombre }}"
+                                            data-hora="{{ $rutina->hora_programada ? substr($rutina->hora_programada, 0, 5) : '' }}"
+                                            onclick="abrirCrearTareaDeRutina(this)">
+                                        <i class="fa-solid fa-calendar-plus"></i>
+                                    </button>
                                     <button type="button" class="sw-bico sw-bico-edit" title="Editar" aria-label="Editar"
                                             data-action="{{ route('rutinas.update', $rutina) }}"
                                             data-id="{{ $rutina->id }}"
@@ -132,6 +139,7 @@
     @include('rutinas.partials.crear-modal')
     @include('rutinas.partials.editar-modal')
     @include('rutinas.partials.eliminar-modal')
+    @include('rutinas.partials.tarea-modal')
 
     @push('scripts')
         <script>
@@ -188,6 +196,19 @@
                 swOpenModal('editarRutina');
             }
 
+            function abrirCrearTareaDeRutina(btn) {
+                var formulario = document.getElementById('tareaDeRutinaForm');
+                formulario.action = btn.dataset.action;
+                document.getElementById('tarea_rutina_action').value = btn.dataset.action;
+                document.getElementById('tarea_rutina_nombre').value = btn.dataset.nombre;
+                document.getElementById('tareaDeRutinaNombre').textContent = btn.dataset.nombre;
+                document.getElementById('tarea_rutina_fecha').value = '';
+                document.getElementById('tarea_rutina_hora').value = btn.dataset.hora;
+                formulario.querySelectorAll('.sw-hint-error').forEach(function (mensaje) { mensaje.remove(); });
+                formulario.querySelectorAll('.sw-error').forEach(function (campo) { campo.classList.remove('sw-error'); });
+                swOpenModal('tareaDeRutina');
+            }
+
             function abrirEliminarRutina(btn) {
                 document.getElementById('eliminarRutinaForm').action = btn.dataset.action;
                 document.getElementById('eliminarRutinaNombre').textContent = btn.dataset.nombre;
@@ -200,7 +221,7 @@
         @push('scripts')
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
-                    swOpenModal('{{ old('_modal') === 'editar' ? 'editarRutina' : 'crearRutina' }}');
+                    swOpenModal('{{ ['editar' => 'editarRutina', 'tarea' => 'tareaDeRutina'][old('_modal')] ?? 'crearRutina' }}');
                 });
             </script>
         @endpush

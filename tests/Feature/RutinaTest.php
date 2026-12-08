@@ -141,3 +141,41 @@ test('deleting a routine keeps the tasks it already created', function () {
         ->and(Tarea::find($tarea->id))->not->toBeNull()
         ->rutina_id->toBeNull();
 });
+
+test('a task can be created by hand from an inactive routine on any date', function () {
+    $encargado = User::factory()->encargadoOperativo()->create();
+    $rutina = Rutina::factory()->create(['activa' => false, 'nombre' => 'Limpieza prepartido', 'prioridad' => 'alta']);
+
+    $this->actingAs($encargado)
+        ->post(route('rutinas.tareas.store', $rutina), ['fecha' => '2026-12-12', 'hora' => '09:30'])
+        ->assertSessionHasNoErrors();
+
+    expect(Tarea::sole())
+        ->rutina_id->toBe($rutina->id)
+        ->titulo->toBe('Limpieza prepartido')
+        ->prioridad->toBe('alta')
+        ->estado->toBe('pendiente')
+        ->creada_por_user_id->toBe($encargado->id)
+        ->and(Tarea::sole()->programada_para->format('Y-m-d H:i'))->toBe('2026-12-12 09:30');
+});
+
+test('a routine does not get a second task on the same day', function () {
+    $rutina = Rutina::factory()->create();
+    $this->actingAs(User::factory()->encargadoOperativo()->create());
+
+    $this->post(route('rutinas.tareas.store', $rutina), ['fecha' => '2026-12-12']);
+    $this->post(route('rutinas.tareas.store', $rutina), ['fecha' => '2026-12-12'])
+        ->assertSessionHasErrors(['fecha' => 'Esta rutina ya tiene una tarea para ese día.']);
+
+    expect(Tarea::count())->toBe(1);
+});
+
+test('users without a management role cannot create tasks from a routine', function () {
+    $rutina = Rutina::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('rutinas.tareas.store', $rutina), ['fecha' => '2026-12-12'])
+        ->assertForbidden();
+
+    expect(Tarea::count())->toBe(0);
+});

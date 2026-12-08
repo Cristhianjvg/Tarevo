@@ -143,23 +143,32 @@ class Rutina extends Model
      */
     public function generarTareaPara(CarbonInterface $fecha): ?Tarea
     {
-        if (! $this->correspondeA($fecha)) {
+        if (! $this->correspondeA($fecha) || $this->tieneTareaPara($fecha)) {
             return null;
         }
 
-        if ($this->tareas()->whereDate('programada_para', $fecha->toDateString())->exists()) {
-            return null;
-        }
+        return $this->crearTarea($fecha, $this->hora_programada, $this->creador);
+    }
 
-        return DB::transaction(function () use ($fecha): Tarea {
+    public function tieneTareaPara(CarbonInterface $fecha): bool
+    {
+        return $this->tareas()->whereDate('programada_para', $fecha->toDateString())->exists();
+    }
+
+    /**
+     * Crea una tarea pendiente con los datos de la rutina, le toque o no ese día.
+     */
+    public function crearTarea(CarbonInterface $fecha, ?string $hora, User $autor): Tarea
+    {
+        return DB::transaction(function () use ($fecha, $hora, $autor): Tarea {
             $programadaPara = $fecha->copy()->startOfDay();
 
-            if ($this->hora_programada) {
-                $programadaPara = $programadaPara->setTimeFromTimeString($this->hora_programada);
+            if ($hora) {
+                $programadaPara = $programadaPara->setTimeFromTimeString($hora);
             }
 
             $tarea = $this->tareas()->create([
-                'creada_por_user_id' => $this->creada_por_user_id,
+                'creada_por_user_id' => $autor->id,
                 'asignada_a_personal_id' => $this->asignada_a_personal_id,
                 'instalacion_id' => $this->instalacion_id,
                 'tipo_tarea_id' => $this->tipo_tarea_id,
@@ -171,7 +180,7 @@ class Rutina extends Model
                 'estado' => 'pendiente',
             ]);
 
-            $tarea->registrarCambioDeEstado($this->creador, null, 'pendiente');
+            $tarea->registrarCambioDeEstado($autor, null, 'pendiente');
             $this->update(['ultima_ejecucion' => now()]);
 
             return $tarea;

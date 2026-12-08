@@ -9,7 +9,9 @@ use App\Models\Tarea;
 use App\Models\TipoTarea;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class RutinaController extends Controller
@@ -62,6 +64,37 @@ class RutinaController extends Controller
 
         return redirect()->route('rutinas.index')
             ->with('success', 'Rutina eliminada. Las tareas que ya generó se conservan.');
+    }
+
+    /**
+     * Crea a mano una tarea a partir de la rutina, incluso si está inactiva.
+     */
+    public function crearTarea(Request $request, Rutina $rutina): RedirectResponse
+    {
+        abort_unless($request->user()->puedeGestionarOperacion(), 403);
+
+        $datos = $request->validate([
+            'fecha' => ['required', 'date_format:Y-m-d'],
+            'hora' => ['nullable', 'date_format:H:i'],
+        ]);
+
+        $fecha = Carbon::createFromFormat('!Y-m-d', $datos['fecha']);
+
+        if ($rutina->responsable && ! $rutina->responsable->activo) {
+            throw ValidationException::withMessages([
+                'fecha' => 'El responsable de la rutina está inactivo. Edita la rutina y asigna a otra persona.',
+            ]);
+        }
+
+        if ($rutina->tieneTareaPara($fecha)) {
+            throw ValidationException::withMessages([
+                'fecha' => 'Esta rutina ya tiene una tarea para ese día.',
+            ]);
+        }
+
+        $rutina->crearTarea($fecha, $datos['hora'] ?? null, $request->user());
+
+        return back()->with('success', "Tarea «{$rutina->nombre}» creada para el {$fecha->format('d/m/Y')}.");
     }
 
     /**
