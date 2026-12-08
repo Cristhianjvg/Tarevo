@@ -36,7 +36,7 @@
         </div>
 
         <div class="sw-crud-actions">
-            <button type="button" class="sw-btn sw-btn-primary" onclick="swOpenModal('crearTarea')">
+            <button type="button" class="sw-btn sw-btn-primary" onclick="abrirCrearTarea()">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 <span>Agregar tarea</span>
             </button>
@@ -74,8 +74,8 @@
                             $datosEditar = new \Illuminate\View\ComponentAttributeBag([
                                 'data-action' => route('tareas.update', $tarea),
                                 'data-id' => $tarea->id,
-                                'data-titulo' => $tarea->titulo,
-                                'data-descripcion' => $tarea->descripcion,
+                                'data-titulo' => e($tarea->titulo),
+                                'data-descripcion' => e($tarea->descripcion),
                                 'data-instalacion-id' => $tarea->instalacion_id,
                                 'data-tipo-tarea-id' => $tarea->tipo_tarea_id,
                                 'data-asignada-a' => $tarea->asignada_a_personal_id,
@@ -87,7 +87,7 @@
 
                             $datosEliminar = new \Illuminate\View\ComponentAttributeBag([
                                 'data-action' => route('tareas.destroy', $tarea),
-                                'data-nombre' => $tarea->titulo,
+                                'data-nombre' => e($tarea->titulo),
                             ]);
                         @endphp
                         <tr>
@@ -136,10 +136,6 @@
                                             </button>
                                         </form>
                                     @endisset
-                                    <a href="{{ route('tareas.bitacora.index', $tarea) }}"
-                                       class="sw-bico sw-bico-hide-compact" title="Bitácora" aria-label="Bitácora">
-                                        <i class="fa-solid fa-book"></i>
-                                    </a>
                                     <button type="button" class="sw-bico sw-bico-edit sw-bico-hide-compact"
                                             title="Editar" aria-label="Editar"
                                             {{ $datosEditar }}
@@ -153,8 +149,8 @@
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
 
-                                    {{-- Por debajo de 1200px Bitácora, Editar y Eliminar pasan a este menú --}}
-                                    <div class="sw-row-menu sw-row-menu-compact-only">
+                                    {{-- Por debajo de 1200px, Editar y Eliminar también pasan a este menú --}}
+                                    <div class="sw-row-menu">
                                         <button type="button" class="sw-bico sw-row-menu-trigger"
                                                 title="Más acciones" aria-label="Más acciones"
                                                 aria-haspopup="true" aria-expanded="false"
@@ -163,10 +159,16 @@
                                         </button>
                                         <div class="sw-row-menu-dropdown">
                                             <a href="{{ route('tareas.bitacora.index', $tarea) }}"
-                                               class="sw-row-menu-item sw-row-menu-compact-only">
+                                               class="sw-row-menu-item">
                                                 <i class="fa-solid fa-book"></i>
                                                 <span>Bitácora</span>
                                             </a>
+                                            <button type="button" class="sw-row-menu-item"
+                                                    {{ $datosEditar }}
+                                                    onclick="abrirDuplicarTarea(this)">
+                                                <i class="fa-solid fa-copy"></i>
+                                                <span>Duplicar</span>
+                                            </button>
                                             <button type="button" class="sw-row-menu-item sw-row-menu-compact-only"
                                                     {{ $datosEditar }}
                                                     onclick="abrirEditarTarea(this)">
@@ -209,6 +211,35 @@
 
     @push('scripts')
         <script>
+            function prepararCrearTarea(titulo, duplicando) {
+                const form = document.getElementById('crearTareaForm');
+                form.reset();
+                form.dataset.duplicando = duplicando ? '1' : '';
+                document.getElementById('crearTareaTitle').textContent = titulo;
+            }
+
+            function abrirCrearTarea() {
+                // Solo se limpia si el formulario quedó con los datos de una tarea duplicada.
+                if (document.getElementById('crearTareaForm').dataset.duplicando) {
+                    prepararCrearTarea('Agregar tarea', false);
+                }
+                swOpenModal('crearTarea');
+            }
+
+            function abrirDuplicarTarea(btn) {
+                swCloseAllRowMenus();
+                prepararCrearTarea('Duplicar tarea', true);
+                document.getElementById('tarea_titulo').value = btn.dataset.titulo || '';
+                document.getElementById('tarea_descripcion').value = btn.dataset.descripcion || '';
+                document.getElementById('tarea_instalacion_id').value = btn.dataset.instalacionId;
+                document.getElementById('tarea_tipo_tarea_id').value = btn.dataset.tipoTareaId;
+                document.getElementById('tarea_asignada_a').value = btn.dataset.asignadaA || '';
+                document.getElementById('tarea_programada_para').value = btn.dataset.programadaPara || '';
+                document.getElementById('tarea_prioridad').value = btn.dataset.prioridad;
+                document.getElementById('tarea_duracion_minutos').value = btn.dataset.duracionMinutos || '';
+                swOpenModal('crearTarea');
+            }
+
             function abrirEditarTarea(btn) {
                 swCloseAllRowMenus();
                 document.getElementById('editarTareaForm').action = btn.dataset.action;

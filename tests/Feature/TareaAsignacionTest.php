@@ -73,3 +73,11 @@ test('the task list shows the responsible person and the priority', function () 
         ->assertSee('Alta')
         ->assertSee('45 min');
 });
+
+test('the task list keeps quotes and markup intact in the data used to edit or duplicate', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('tareas.store'), datosDeTarea(['descripcion' => 'Revisar la puerta "norte" <b>hoy</b>']));
+
+    $this->get(route('tareas.index'))
+        ->assertSee('data-descripcion="Revisar la puerta &quot;norte&quot; &lt;b&gt;hoy&lt;/b&gt;"', false);
+});

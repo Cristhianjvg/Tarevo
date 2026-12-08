@@ -11,7 +11,7 @@
             </button>
         </div>
 
-        <form action="{{ route('tareas.store') }}" method="POST">
+        <form id="crearTareaForm" action="{{ route('tareas.store') }}" method="POST">
             @csrf
 
             <div class="sw-field">
