@@ -157,3 +157,9 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Skills de Soffiweb
+
+Tarevo sigue las skills `soffiweb-*` y `soffi-ui`. Aplica `soffiweb-laravel-architecture` al backend y `soffi-ui` a las interfaces Blade. Las skills de PDF y Excel se aplican al trabajar en reportes de esos formatos.
+
+Las skills del proyecto están en `.claude/skills/` para Claude Code y en `.agents/skills/` para Codex.
