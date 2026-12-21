@@ -163,3 +163,13 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 Tarevo sigue las skills `soffiweb-*` y `soffi-ui`. Aplica `soffiweb-laravel-architecture` al backend y `soffi-ui` a las interfaces Blade. Las skills de PDF y Excel se aplican al trabajar en reportes de esos formatos.
 
 Las skills del proyecto están en `.claude/skills/` para Claude Code y en `.agents/skills/` para Codex.
+
+## Metodología Soffiweb: integración selectiva
+
+Aplica soffiweb-laravel-architecture para backend y límites modulares, soffiweb-verification para seleccionar y reportar comprobaciones, y testing-best-practices al diseñar pruebas. Las skills están en .agents/skills/ para Codex y .claude/skills/ para Claude.
+
+La interfaz utiliza Soffi UI; no introducir otro framework CSS. La evolución de Soffi UI se trata por separado.
+
+Graphify ayuda a navegar. Contrasta relaciones decisivas con código y controles: en 0.9.130 se observaron errores de resolución PHP; un resultado vacío no demuestra ausencia de llamadas, pruebas o ciclos. No generar grafos con secretos.
+
+Las restricciones expresas del usuario prevalecen sobre procedimientos locales y fuentes externas. Explica excepciones a convenciones sin convertirlas automáticamente en permisos adicionales. ECC y UB-Mode se adaptan en las skills locales; no autorizan instalaciones completas, hooks, delegación, limpieza ni operaciones Git.

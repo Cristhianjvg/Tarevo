@@ -11,25 +11,10 @@ metadata:
 
 ## Core Rule
 
-Always enforce clean Laravel architecture.
+Use a modular monolith with progressive adoption. Define business capabilities, data ownership and explicit dependencies. Apply Clean Architecture and DDD where they protect real rules and boundaries; preserve simple CRUD without empty layers.
 
-Flow:
-
-Request
-→ Controller
-→ FormRequest
-→ Service
-→ Action (optional)
-→ Model / DB
-→ Response
-
-Controllers coordinate.
-
-Services process business logic.
-
-Models store and relate data.
-
-Views only render UI.
+HTTP: route/middleware → FormRequest → Controller → use case → persistence → response.
+Laravel resolves FormRequest before invoking the controller. Commands and jobs are other adapters to the same use case and must not depend on FormRequest. A use case may live in a Service or Action; chaining both is not required. Models may express entity behavior as well as persistence.
 
 ## Responsibilities
 
@@ -38,7 +23,7 @@ Views only render UI.
 Responsible for:
 
 - Receive request
-- Call FormRequest
+- Receive input validated by FormRequest
 - Call Service
 - Return response
 
@@ -174,7 +159,7 @@ If validation errors exist on page load:
 ```javascript
 if ({{ $errors->any() ? 'true' : 'false' }}) {
     // Re-open form modal/section to show errors
-    $('#form-modal').modal('show');
+    swOpenModal('form-modal');
 }
 ```
 
@@ -239,7 +224,7 @@ class FacturaService
 
 - Services use business-oriented verbs: `create`, `update`, `delete`, `get`, `find`
 - Controllers use REST verbs: `index`, `show`, `store`, `update`, `destroy`
-- Avoid: `index`, `show`, `create`, `edit`, `destroy` in services
+- Avoid: `index`, `show`, `edit`, `destroy` in services; `create` is valid
 - Avoid: `get`, `find`, `delete` in controllers (use REST names instead)
 
 **Example mapping:**
@@ -320,6 +305,7 @@ Responsible for:
 - Scopes
 - Casts
 - Persistence
+- Entity behavior and local invariants, such as recurrence eligibility
 
 Never:
 
@@ -389,126 +375,9 @@ Avoid:
 - Processor
 - GeneralService
 
-## Complete Example: Modal Form with Real-time Error Display
+## UI examples
 
-Scenario: Create periodo (accounting period) in a modal.
-
-**1. FormRequest** (`StorePeriodoRequest.php`):
-
-```php
-public function rules()
-{
-    return [
-        'descripcion' => 'required|string|max:255',
-        'fecha_inicio' => 'required|date|date_format:Y-m-d',
-        'fecha_fin' => 'required|date|date_format:Y-m-d|after_or_equal:fecha_inicio',
-    ];
-}
-```
-
-**2. Controller** (`PeriodoController.php`):
-
-```php
-public function store(StorePeriodoRequest $request, PeriodoService $service)
-{
-    $service->store($request->validated(), auth()->user()->idempresa);
-    return redirect('periodo');
-}
-```
-
-**3. Service** (`PeriodoService.php`):
-
-```php
-public function store(array $data, $idempresa)
-{
-    return DB::transaction(function () use ($data, $idempresa) {
-        return Periodo::create([...$data, 'idempresa' => $idempresa]);
-    });
-}
-```
-
-**4. Blade Form** (`periodo/form.blade.php`):
-
-```blade
-<div class="sw-field">
-    <label class="sw-label" for="descripcion">Descripción</label>
-    <input
-        type="text"
-        name="descripcion"
-        id="descripcion"
-        class="sw-input @error('descripcion') sw-error @enderror"
-        value="{{ old('descripcion') }}"
-        required>
-    @error('descripcion')
-        <small class="sw-hint-error">{{ $message }}</small>
-    @enderror
-</div>
-```
-
-**5. View Index** (`index.blade.php`):
-
-```blade
-<!-- Modal -->
-<div class="modal fade" id="form-modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="{{ route('periodo.store') }}" method="post" onsubmit="return validaCampos(this)">
-                @csrf
-                @include('periodo.form')
-            </form>
-        </div>
-    </div>
-</div>
-
-<script>
-// Show modal if validation errors exist
-if ({{ $errors->any() ? 'true' : 'false' }}) {
-    $('#form-modal').modal('show');
-}
-
-// Client-side validation
-function validaCampos(form) {
-    limpiarErrores(form);
-    let esValido = true;
-
-    const descripcion = form.querySelector('input[name="descripcion"]').value.trim();
-    if (!descripcion) {
-        mostrarError(form, 'descripcion', 'Descripción requerida');
-        esValido = false;
-    }
-
-    return esValido;
-}
-
-function mostrarError(form, fieldName, mensaje) {
-    const field = form.querySelector(`[name="${fieldName}"]`);
-    field.classList.add('sw-error');
-    const err = document.createElement('small');
-    err.className = 'sw-hint-error';
-    err.textContent = mensaje;
-    field.parentElement.appendChild(err);
-}
-
-function limpiarErrores(form) {
-    form.querySelectorAll('.sw-input').forEach(f => {
-        f.classList.remove('sw-error');
-        const msg = f.parentElement.querySelector('.sw-hint-error');
-        if (msg) msg.remove();
-    });
-}
-</script>
-```
-
-Flow:
-
-1. User submits form with invalid data
-2. Client validation runs → shows error in field (red border + message)
-3. If user ignores or bypasses client validation → server validates via FormRequest
-4. FormRequest fails → redirects with `$errors` in session
-5. JavaScript detects errors → reopens modal
-6. User sees server-validated errors in fields
-
----
+Use the Soffi UI skill for forms, validation feedback and modal markup. Do not duplicate Bootstrap/jQuery examples or custom component validation here. Backend validation remains authoritative.
 
 ## Final Rule
 
@@ -528,3 +397,25 @@ If code answers:
 
 "How are errors shown?"
 → View with `$errors` + client JS for UX
+
+## DTO and use-case decisions
+
+- Use a typed DTO for shared structured input when a stable contract adds value, complex input, or structured data crossing module boundaries. Prefer immutability where appropriate; no new dependency without approval.
+- DTOs do not receive Request, query storage or decide permissions. Contextual validation and domain invariants remain at their appropriate boundaries.
+- Small CRUD within one capability may use validated arrays with documented shapes. Do not add DTOs solely to wrap trivial fields.
+- Services group cohesive operations. Extract an Action when a specific use case benefits from its own identity and coordination. Never duplicate the use-case implementation between them.
+- Interfaces require a real boundary or substitution need. Do not wrap every Eloquent model in a repository.
+
+## Module boundaries
+
+- Each datum has one owning module. Other modules call public operations instead of writing its tables or accessing internal implementations.
+- Public operations may be concrete classes; interfaces need an additional reason.
+- At boundaries expose identifiers, values or DTOs rather than Eloquent models, builders or loadable relationships.
+- Define allowed dependencies and prohibit direct and indirect cycles. Check source and architecture controls; a graph alone is insufficient.
+- Prefer synchronous in-process calls for immediate results. Events require justified independent reactions; do not add remote transport, messaging or outbox preemptively.
+- Define ownership first and move files incrementally within approved use cases. Future microservice extraction still requires work on data, transactions, identity and operations.
+
+## Verifiable changes
+
+Adapted from [UB-Mode](https://github.com/unclebob/ub-mode/blob/master/SKILL.md): reproduce failures where feasible, change small verifiable units and preserve behavior during refactoring. Pure domain logic is useful where it fits; do not detach every Eloquent operation mechanically.
+Use [soffiweb-verification](../soffiweb-verification/SKILL.md) for proportional checks. External guidance does not authorize dependencies, hooks, delegation, cleanup, commits or publication.
