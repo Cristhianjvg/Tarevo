@@ -1,4 +1,4 @@
-/*! Soffi UI 1.3.0 — fuente unica de estilos Soffiweb.
+/*! Soffi UI 1.5.0 — fuente unica de estilos Soffiweb.
  * Generado por scripts/build.php. NO EDITAR: el proximo build lo sobrescribe.
  * Piso de navegador: Chrome/Edge 109 · Firefox 115 ESR · Safari 15.6
  */
@@ -3956,6 +3956,18 @@ body.sw-modal-open {
     flex-shrink: 0;
 }
 
+/* Logo subido por la empresa (cuadrado u horizontal). Va siempre sobre
+   blanco: un logo oscuro con transparencia desaparecería en el tema
+   oscuro. El blanco es intencional en ambos temas, no un token. */
+.sw-topbar-logo-company {
+    background: #ffffff;
+    border-radius: var(--r);
+    box-sizing: border-box;
+    height: 38px;
+    max-width: 140px;
+    padding: 2px;
+}
+
 .sw-topbar-logo-fallback {
     align-items: center;
     background: #e3e7f3;
@@ -4534,6 +4546,11 @@ body.sw-modal-open {
         overflow: hidden;
     }
 
+    .sw-topbar-logo-company {
+        height: 34px;
+        max-width: 76px;
+    }
+
     .sw-topbar-company {
         font-size: var(--sw-text-base);
         max-width: 120px;
@@ -4568,6 +4585,165 @@ body.sw-modal-open {
 
     .sw-main {
         padding: var(--sw-spacing-md) 14px;
+    }
+}
+
+.sw-sb-brand-logo {
+    display: none;
+}
+
+/* Opt-in automatic sidebar. Width stays in the layout flow. */
+html[data-sw-sidebar-mode="auto"] {
+    --sw-sidebar-width: 245px;
+    --sw-sidebar-compact-width: 64px;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar {
+        display: flex;
+        width: var(--sw-sidebar-compact-width);
+        overflow-x: hidden;
+        transition: width 0.25s ease, background 0.25s;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:hover,
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:focus-within {
+        width: var(--sw-sidebar-width);
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar-toggle,
+    html[data-sw-sidebar-mode="auto"] .sw-sb-close {
+        display: none;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sb-link {
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding-left: 11px;
+        padding-right: 11px;
+        min-height: calc(1.5em + 1.3rem);
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sb-link.active,
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar > .sw-sb-link.open {
+        padding-left: 8px;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sb-brand,
+    html[data-sw-sidebar-mode="auto"] .sw-sb-group,
+    html[data-sw-sidebar-mode="auto"] .sw-sb-form,
+    html[data-sw-sidebar-mode="auto"] .sw-sb-sub {
+        flex-shrink: 0;
+        min-width: calc(var(--sw-sidebar-width) - 24px);
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sb-link i {
+        flex-shrink: 0;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-group,
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-form,
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-arrow {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-sub {
+        display: none;
+    }
+}
+
+/* Large touch screens use the same button-driven overlay. */
+@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: coarse) {
+    html[data-sw-sidebar-mode="auto"] body.sw-sidebar-open {
+        overflow: hidden;
+    }
+
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar {
+        position: fixed;
+        top: 58px;
+        bottom: 0;
+        left: 0;
+        z-index: var(--sw-z-sidebar);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition:
+            background 0.25s,
+            transform 0.2s ease,
+            visibility 0.2s ease;
+    }
+
+    html[data-sw-sidebar-mode="auto"] body.sw-sidebar-open .sw-sidebar {
+        visibility: visible;
+        transform: translateX(0);
+    }
+
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar-backdrop {
+        position: fixed;
+        inset: 58px 0 0;
+        z-index: var(--sw-z-sidebar-backdrop);
+        display: block;
+        border: 0;
+        background: rgba(0, 0, 0, 0.38);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    html[data-sw-sidebar-mode="auto"] body.sw-sidebar-open .sw-sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar {
+        transition: none;
+    }
+}
+
+/* Automatic brand: compact logo and expanded application name. */
+html[data-sw-sidebar-mode="auto"] .sw-sb-brand-logo {
+    display: block;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    float: left;
+    margin-right: var(--sw-spacing-sm);
+}
+html[data-sw-sidebar-mode="auto"] .sw-sb-brand {
+    min-height: 52px;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    html[data-sw-sidebar-mode="auto"] .sw-sb-brand {
+        min-width: 0;
+        white-space: nowrap;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-brand-name,
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-brand-sub {
+        display: none;
+    }
+}
+
+/* Compact navigation keeps only the brand space, without group gaps.
+   The background also supports consumer sidebars with their own markup. */
+html[data-sw-sidebar-mode="auto"] .sw-sb-brand {
+    background: url("./soffiweb-logo.png") no-repeat 4px 4px / 32px 32px;
+    padding-left: 44px;
+}
+html[data-sw-sidebar-mode="auto"] .sw-sb-brand-logo {
+    display: none;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-group {
+        display: none;
+    }
+    html[data-sw-sidebar-mode="auto"] .sw-sidebar:not(:hover):not(:focus-within) .sw-sb-brand {
+        min-height: 52px;
+        height: 52px;
+        margin-bottom: var(--sw-spacing-sm);
+        padding: 4px;
     }
 }
 
@@ -5535,6 +5711,9 @@ body.sw-modal-open {
 .sw-stepper {
     display: flex;
     width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .sw-step {
@@ -5545,12 +5724,18 @@ body.sw-modal-open {
     min-width: 0;
 }
 
+.sw-step:last-child {
+    flex: 0 1 auto;
+}
+
+/* El conector es un item flex mas: ocupa solo el espacio que deja el texto,
+   asi nunca pasa por debajo del titulo. */
 .sw-step:not(:last-child)::after {
-    position: absolute;
-    top: 16px;
-    left: 34px;
-    right: 12px;
+    flex: 1 1 16px;
+    min-width: 16px;
     height: 2px;
+    margin-top: 15px;
+    margin-right: 0.65rem;
     background: var(--bc2);
     content: "";
 }
@@ -5573,8 +5758,10 @@ body.sw-modal-open {
 }
 
 .sw-step-content {
+    flex: 0 1 auto;
     min-width: 0;
-    padding-right: 0.5rem;
+    padding-top: 0.45rem;
+    overflow-wrap: anywhere;
 }
 
 .sw-step-title {
@@ -5600,13 +5787,13 @@ body.sw-modal-open {
 }
 
 .sw-step.is-complete .sw-step-marker {
-    border-color: var(--su);
-    background: var(--su);
-    color: var(--btn-text);
+    border-color: var(--a);
+    background: var(--a);
+    color: var(--ac);
 }
 
 .sw-step.is-complete:not(:last-child)::after {
-    background: var(--su);
+    background: var(--a);
 }
 
 .sw-stepper-vertical {
@@ -5619,13 +5806,32 @@ body.sw-modal-open {
     padding-bottom: 1.25rem;
 }
 
+.sw-stepper-vertical .sw-step:last-child {
+    padding-bottom: 0;
+}
+
 .sw-stepper-vertical .sw-step:not(:last-child)::after {
-    top: 34px;
-    bottom: 0;
+    position: absolute;
+    top: 36px;
+    bottom: 4px;
     left: 15px;
-    right: auto;
     width: 2px;
+    min-width: 0;
     height: auto;
+    margin: 0;
+}
+
+/* Guia: pasos informativos, sin avance (no hay paso actual ni completado).
+   Todos los marcadores van en primario; combina con .sw-stepper-vertical. */
+.sw-stepper-guide .sw-step-marker {
+    border-color: var(--p);
+    background: var(--p);
+    color: var(--pc);
+}
+
+.sw-stepper-guide .sw-step:not(:last-child)::after {
+    background: var(--p);
+    opacity: 0.3;
 }
 
 @media (max-width: 767.98px) {
