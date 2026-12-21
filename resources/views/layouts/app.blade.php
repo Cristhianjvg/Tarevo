@@ -71,7 +71,7 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="es" id="root" data-theme="light">
+<html lang="es" id="root" data-theme="light" data-sw-sidebar-mode="auto">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -84,7 +84,7 @@
             try {
                 var t = localStorage.getItem('theme');
                 if (t) document.documentElement.dataset.theme = t;
-                if (localStorage.getItem('swSidebarCollapsed') === '1') {
+                if (document.documentElement.dataset.swSidebarMode !== 'auto' && localStorage.getItem('swSidebarCollapsed') === '1') {
                     document.documentElement.classList.add('sw-sidebar-collapsed');
                 }
             } catch (e) {}
@@ -146,7 +146,7 @@
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
                                 <button type="submit" class="sw-user-action">
-                                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+                                    <i class="fa-solid fa-right-from-bracket"></i> <span class="sw-sb-label">Cerrar sesión</span>
                                 </button>
                             </form>
                         @endif
