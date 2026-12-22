@@ -1,6 +1,6 @@
 ---
 name: soffiweb-verification
-description: "Select and report proportional verification for Soffiweb changes: behavior, persistence, security boundaries, build and architecture. Use when planning checks or finishing a feature, fix or refactor; not a full security audit."
+description: "Select and evaluate proportional verification for Soffiweb proposals and changes: behavior, persistence, security boundaries, HTTP contracts, build and architecture. Use in read-only evaluations, test plans and feature/fix/refactor completion; not a full security audit."
 ---
 
 # Soffiweb verification

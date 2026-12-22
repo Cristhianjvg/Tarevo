@@ -1,6 +1,6 @@
 ---
 name: soffiweb-laravel-architecture
-description: "Use for Laravel projects to enforce clean monolithic architecture, separation of responsibilities, and backend-first business logic. Applies to Blade, Laravel legacy, and Inertia projects. Triggers when refactoring controllers, creating services, implementing features with business logic, or reviewing architectural structure."
+description: "Laravel architecture for technical proposals, endpoint design, backend implementation and architectural review. Use when evaluating controllers, services, DTOs, use cases or module boundaries, including read-only design tasks."
 license: MIT
 metadata:
     author: soffiweb
@@ -208,7 +208,9 @@ class FacturaService
 
 ### Service Method Naming
 
-**Differentiate Service methods from Controller REST methods:**
+**Differentiate Service responsibilities from Controller REST methods:**
+
+The names below are examples, not an English-only vocabulary. Prefer descriptive business verbs in the project's established language. Existing names such as `listar` and `cambiarEstado` are valid. Do not rename working methods merely to match these examples.
 
 | Purpose     | Controller  | Service                             |
 | ----------- | ----------- | ----------------------------------- |
@@ -222,7 +224,7 @@ class FacturaService
 
 **Rules:**
 
-- Services use business-oriented verbs: `create`, `update`, `delete`, `get`, `find`
+- Services use descriptive business verbs; examples include `create`, `update`, `delete`, `get`, `find` and their domain-appropriate equivalents.
 - Controllers use REST verbs: `index`, `show`, `store`, `update`, `destroy`
 - Avoid: `index`, `show`, `edit`, `destroy` in services; `create` is valid
 - Avoid: `get`, `find`, `delete` in controllers (use REST names instead)

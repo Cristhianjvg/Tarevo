@@ -1,3 +1,14 @@
+## Inicio de tareas técnicas
+
+Antes de proponer una solución técnica o editar archivos:
+
+1. Identifica las skills aplicables y lee su SKILL.md antes de tomar decisiones que dependan de ellas. Si el agente ya recibió el contenido completo mediante su mecanismo nativo, no lo releas sin necesidad.
+2. Para diseño, evaluación o cambios de backend/API, utiliza soffiweb-laravel-architecture; para seleccionar o evaluar comprobaciones, soffiweb-verification; para diseñar o revisar pruebas, testing-best-practices. Lee solo los capítulos pertinentes a la tarea y su fase.
+3. Indica brevemente qué skills utilizaste. Distingue una skill disponible, su contenido leído/cargado y un comportamiento comprobado; mencionar el nombre no demuestra uso.
+4. Si una skill necesaria no puede leerse, informa del impedimento antes de continuar con decisiones dependientes. No inventes su contenido ni solicites instalaciones automáticamente.
+
+Claude utiliza las skills de .claude/skills/ y Codex las de .agents/skills/. No cargues ambas copias para la misma tarea. No hace falta aplicar este procedimiento a conversación general o consultas sin decisiones técnicas sobre el proyecto.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
