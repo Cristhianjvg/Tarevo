@@ -419,3 +419,19 @@ If code answers:
 
 Adapted from [UB-Mode](https://github.com/unclebob/ub-mode/blob/master/SKILL.md): reproduce failures where feasible, change small verifiable units and preserve behavior during refactoring. Pure domain logic is useful where it fits; do not detach every Eloquent operation mechanically.
 Use [soffiweb-verification](../soffiweb-verification/SKILL.md) for proportional checks. External guidance does not authorize dependencies, hooks, delegation, cleanup, commits or publication.
+
+## External consumers and HTTP APIs
+
+An internal module PublicApi is a PHP contract, not an Internet endpoint. Expose an operation externally only through an explicit adapter with its own authorization and response contract.
+
+- Keep use cases independent of Request, redirects, session state and HTTP responses. Blade, API controllers, commands and jobs reuse the same business operation without duplicating invariants.
+- Before an endpoint, identify its consumer (native mobile, browser frontend or server integration), allowed operations, record visibility and whether offline use or retries are required. Do not invent tenant isolation, offline synchronization or authentication requirements.
+- Choose authentication for the actual consumer using installed versions and framework documentation. Do not install a package or implement custom authentication by default. Browser cookie sessions and native mobile credentials have different requirements.
+- At each adapter establish a trusted actor and authorize the operation. Never trust client-provided author, role or company identifiers as proof of authority. Preserve the existing Blade permission policy or obtain an explicit decision when it is unclear.
+- Map validated external input into a use-case DTO where appropriate. Internal DTOs are not automatically external schemas; response fields are explicitly allowlisted and must not expose model internals or credentials.
+- Define pagination bounds, ordering, date/time convention, error responses and compatibility policy. Follow project API versioning conventions; a namespace alone does not provide compatibility.
+- In Laravel prefer API Resources for HTTP representations where they fit. Business operations must not depend on Resources. Keep controllers and Resources in their owning module and register only approved routes.
+- For retryable writes define idempotency and conflict behavior before enabling mobile retries. Add synchronization or durable delivery only for a real requirement.
+- Validate one small authenticated end-to-end operation before expanding the endpoint surface. Do not generate an API for every CRUD automatically.
+
+This extends the local ECC/UB-Mode adaptation: explicit boundaries, scoped security review and small behavior-verified increments. It does not replace the modular monolith or authorize packages, hooks or external publication.

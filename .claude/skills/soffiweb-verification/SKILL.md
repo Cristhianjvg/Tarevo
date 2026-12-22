@@ -42,3 +42,15 @@ Adapted procedures, not full installations:
 - [ECC security-review](https://github.com/affaan-m/ECC/blob/main/skills/security-review/SKILL.md): scope-based security review; framework examples remain in local skills, without automatic dependency fixes.
 - [UB-Mode](https://github.com/unclebob/ub-mode/blob/master/SKILL.md): reproduce, small verifiable changes and behavior preservation; no mandatory extra tools, exhaustive logs, worktree cleanup or publication.
 These references were reviewed during the Tarevo pilot; upstream content can change. Local instructions remain the operative adaptation.
+
+## External API verification
+
+When a mobile, browser or integration adapter is in scope, select the relevant checks below in addition to existing behavior tests:
+
+- Confirm consumer, authentication mechanism, record visibility and approved scope; check installed versions before proposing APIs or tools.
+- Verify missing/invalid authentication, unauthorized role or record, invalid input and the valid response. Apply real tenant isolation only where it exists.
+- Assert the allowed JSON fields, status, pagination and date/time contract. Check that sensitive fields and internal exception details are absent. Use local endpoint tests; never probe production.
+- Where Blade and API invoke one use case, verify the same invariants and permission decisions through the relevant adapters. Shared code alone does not prove equivalent behavior.
+- For writes verify persistence, actor provenance, atomicity and relevant retry/conflict cases. Test idempotency only when it is an agreed contract.
+- Distinguish an implemented/tested endpoint from actual consumption on a device. Mark mobile transport, secure credential storage, revocation, offline behavior and deployment checks pending until exercised.
+- Keep the ECC security review scoped to the new boundary and use UB-Mode's reproduce/change/verify sequence. Do not install scanners, auth packages or synchronization infrastructure automatically.
