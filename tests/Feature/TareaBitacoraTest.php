@@ -15,7 +15,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->user = User::factory()
-        ->for(Personal::factory()->state(['nombre' => 'Ana Torres']))
+        ->state(['personal_id' => Personal::factory()->state(['nombre' => 'Ana Torres'])])
         ->create();
 });
 

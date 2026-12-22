@@ -21,7 +21,7 @@ test('only supervisors can manage users', function (string $rol) {
 })->with(['sin rol', 'encargado_operativo']);
 
 test('the users page lists the users and offers only staff without a user', function () {
-    $conUsuario = User::factory()->for(Personal::factory()->state(['nombre' => 'Ana Torres']))->create();
+    $conUsuario = User::factory()->state(['personal_id' => Personal::factory()->state(['nombre' => 'Ana Torres'])])->create();
     Personal::factory()->create(['nombre' => 'Klever Jiménez']);
     Personal::factory()->inactivo()->create(['nombre' => 'Persona Retirada']);
 
@@ -183,4 +183,24 @@ test('a user is not saved if attaching the roles fails', function () {
         ])->assertInternalServerError();
 
     $this->assertDatabaseMissing('users', ['personal_id' => $personal->id]);
+});
+
+test('the public personal directory preserves user name ordering across pages', function () {
+    $supervisor = User::factory()->supervisor()->create([
+        'personal_id' => Personal::factory()->create(['nombre' => 'Zzz Supervisor'])->id,
+    ]);
+    for ($numero = 16; $numero >= 1; $numero--) {
+        User::factory()->create([
+            'personal_id' => Personal::factory()->create(['nombre' => sprintf('Persona %02d', $numero)])->id,
+        ]);
+    }
+
+    $this->actingAs($supervisor)->get(route('usuarios.index'))
+        ->assertOk()
+        ->assertSeeInOrder(['Persona 01', 'Persona 15'])
+        ->assertDontSee('Persona 16');
+    $this->get(route('usuarios.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSeeInOrder(['Persona 16', 'Zzz Supervisor'])
+        ->assertDontSee('Persona 15');
 });

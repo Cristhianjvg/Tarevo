@@ -4,7 +4,9 @@ namespace App\Modules\Configuracion\Services;
 
 use App\Modules\Configuracion\Models\Rol;
 use App\Modules\Configuracion\Models\User;
-use App\Modules\Personal\Models\Personal;
+use App\Modules\Personal\PublicApi\PersonalApi;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
 
 class UsuarioService
@@ -12,14 +14,26 @@ class UsuarioService
     /** @return array<string, mixed> */
     public function getAll(): array
     {
-        $usuarios = User::with(['personal', 'roles'])
-            ->orderBy(Personal::select('nombre')->whereColumn('personal.id', 'users.personal_id'))
-            ->paginate(15);
+        $personas = PersonalApi::listado();
+        $pagina = Paginator::resolveCurrentPage();
+        $ocupados = User::pluck('personal_id')->all();
+        $seleccion = PersonalApi::paginaPorNombre($ocupados, 15, $pagina);
+        $posiciones = array_flip($seleccion['ids']);
+        $registros = User::with('roles')->whereIn('personal_id', $seleccion['ids'])->get()
+            ->sortBy(fn (User $usuario): int => $posiciones[$usuario->personal_id])->values();
+        $usuarios = new LengthAwarePaginator($registros, $seleccion['total'], 15, $pagina, [
+            'path' => Paginator::resolveCurrentPath(),
+        ]);
+        $porId = [];
+        foreach ($personas as $persona) {
+            $porId[$persona->id] = $persona;
+        }
+        $usuarios->getCollection()->each(fn ($usuario) => $usuario->setRelation('personal', $porId[$usuario->personal_id] ?? null));
 
         return [
             'usuarios' => $usuarios,
             'roles' => Rol::orderBy('nombre')->get(['id', 'nombre']),
-            'personalSinUsuario' => Personal::activo()->whereNotIn('id', User::select('personal_id'))->orderBy('nombre')->get(['id', 'nombre']),
+            'personalSinUsuario' => collect(array_values(array_filter($personas, fn ($persona) => $persona->activo && ! in_array($persona->id, $ocupados, true)))),
         ];
     }
 
@@ -87,11 +101,11 @@ class UsuarioService
                 ],
             );
 
-            $personal = Personal::create(['nombre' => $datos['nombre']]);
+            $personalId = PersonalApi::crearPersona($datos['nombre']);
 
             return $this->create([
                 ...$datos,
-                'personal_id' => $personal->id,
+                'personal_id' => $personalId,
                 'roles' => [$rolSupervisor->id],
             ]);
         });

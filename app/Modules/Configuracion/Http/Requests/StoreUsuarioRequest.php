@@ -2,6 +2,7 @@
 
 namespace App\Modules\Configuracion\Http\Requests;
 
+use App\Modules\Personal\PublicApi\PersonalApi;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class StoreUsuarioRequest extends FormRequest
         ];
 
         if (! $usuario) {
-            $reglas['personal_id'] = ['required', 'integer', Rule::exists('personal', 'id'), Rule::unique('users', 'personal_id')];
+            $reglas['personal_id'] = ['required', 'integer', PersonalApi::reglaExiste(), Rule::unique('users', 'personal_id')];
         }
 
         return $reglas;

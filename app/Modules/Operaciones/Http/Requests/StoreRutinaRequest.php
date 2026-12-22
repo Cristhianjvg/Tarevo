@@ -4,6 +4,7 @@ namespace App\Modules\Operaciones\Http\Requests;
 
 use App\Modules\Operaciones\Models\Rutina;
 use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Personal\PublicApi\PersonalApi;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,7 @@ class StoreRutinaRequest extends FormRequest
             'descripcion' => ['nullable', 'string'],
             'instalacion_id' => ['required', 'integer', Rule::exists('instalaciones', 'id')],
             'tipo_tarea_id' => ['required', 'integer', Rule::exists('tipos_tarea', 'id')],
-            'asignada_a_personal_id' => ['required', 'integer', Rule::exists('personal', 'id')->where('activo', true)],
+            'asignada_a_personal_id' => ['required', 'integer', PersonalApi::reglaExiste(true)],
             'prioridad' => ['required', Rule::in(array_keys(Tarea::PRIORIDADES))],
             'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'frecuencia' => ['required', Rule::in(array_keys(Rutina::FRECUENCIAS))],

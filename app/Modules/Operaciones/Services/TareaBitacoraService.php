@@ -2,9 +2,10 @@
 
 namespace App\Modules\Operaciones\Services;
 
-use App\Modules\Configuracion\Models\User;
+use App\Modules\Configuracion\PublicApi\UsuariosApi;
 use App\Modules\Operaciones\Models\Tarea;
 use App\Modules\Operaciones\Models\TareaBitacora;
+use App\Modules\Personal\PublicApi\PersonalApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,22 +18,22 @@ class TareaBitacoraService
     /** @return array<string, mixed> */
     public function getAll(Tarea $tarea): array
     {
-        $tarea->load(['instalacion', 'responsable']);
+        $tarea->load('instalacion');
+        $tarea->setRelation('responsable', $tarea->asignada_a_personal_id === null ? null : PersonalApi::buscar($tarea->asignada_a_personal_id));
+        $bitacoras = $tarea->bitacoras()->latest()->latest('id')->get();
+        $usuarios = UsuariosApi::porIds($bitacoras->pluck('user_id')->unique()->values()->all());
+        $bitacoras->each(fn ($entrada) => $entrada->setRelation('usuario', $usuarios[$entrada->user_id] ?? null));
 
         return [
             'tarea' => $tarea,
-            'bitacoras' => $tarea->bitacoras()
-                ->with('usuario.personal:id,nombre')
-                ->latest()
-                ->latest('id')
-                ->get(),
+            'bitacoras' => $bitacoras,
         ];
     }
 
-    public function create(Tarea $tarea, User $usuario, ?string $nota, ?UploadedFile $foto = null): TareaBitacora
+    public function create(Tarea $tarea, int $usuarioId, ?string $nota, ?UploadedFile $foto = null): TareaBitacora
     {
         $datos = [
-            'user_id' => $usuario->id,
+            'user_id' => $usuarioId,
             'nota' => $nota,
         ];
 
@@ -70,14 +71,14 @@ class TareaBitacoraService
     /**
      * Agrega a la bitácora el paso de la tarea a $estadoNuevo, si cambió.
      */
-    public function registrarCambioDeEstado(Tarea $tarea, User $usuario, ?string $estadoAnterior, string $estadoNuevo): void
+    public function registrarCambioDeEstado(Tarea $tarea, int $usuarioId, ?string $estadoAnterior, string $estadoNuevo): void
     {
         if ($estadoAnterior === $estadoNuevo) {
             return;
         }
 
         $tarea->bitacoras()->create([
-            'user_id' => $usuario->id,
+            'user_id' => $usuarioId,
             'estado_anterior' => $estadoAnterior,
             'estado_nuevo' => $estadoNuevo,
         ]);

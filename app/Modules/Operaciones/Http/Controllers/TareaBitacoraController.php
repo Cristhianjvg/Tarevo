@@ -24,7 +24,7 @@ class TareaBitacoraController extends Controller
     public function store(StoreTareaBitacoraRequest $request, Tarea $tarea): RedirectResponse
     {
         $foto = $request->validated('foto');
-        $this->tareaBitacoraService->create($tarea, $request->user(), $request->validated('nota'), $foto);
+        $this->tareaBitacoraService->create($tarea, $request->user()->id, $request->validated('nota'), $foto);
 
         return redirect()->route('tareas.bitacora.index', $tarea)
             ->with('success', $foto ? 'Foto de evidencia agregada a la bitácora.' : 'Nota agregada a la bitácora.');

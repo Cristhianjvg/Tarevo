@@ -2,8 +2,6 @@
 
 namespace App\Modules\Operaciones\Models;
 
-use App\Modules\Configuracion\Models\User;
-use App\Modules\Personal\Models\Personal;
 use Carbon\CarbonInterface;
 use Database\Factories\RutinaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -95,16 +93,6 @@ class Rutina extends Model
     public function tipoTarea(): BelongsTo
     {
         return $this->belongsTo(TipoTarea::class);
-    }
-
-    public function creador(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'creada_por_user_id');
-    }
-
-    public function responsable(): BelongsTo
-    {
-        return $this->belongsTo(Personal::class, 'asignada_a_personal_id');
     }
 
     public function tareas(): HasMany

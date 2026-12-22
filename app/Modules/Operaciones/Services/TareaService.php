@@ -2,12 +2,11 @@
 
 namespace App\Modules\Operaciones\Services;
 
-use App\Modules\Configuracion\Models\User;
 use App\Modules\Operaciones\Models\Instalacion;
 use App\Modules\Operaciones\Models\Tarea;
 use App\Modules\Operaciones\Models\TipoTarea;
 use App\Modules\Operaciones\Tareas\DTOs\CrearTareaData;
-use App\Modules\Personal\Models\Personal;
+use App\Modules\Personal\PublicApi\PersonalApi;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +17,7 @@ class TareaService
     /** @return array<string, mixed> */
     public function getAll(?CarbonInterface $fecha): array
     {
-        $consulta = Tarea::with(['responsable', 'instalacion', 'tipoTarea']);
+        $consulta = Tarea::with(['instalacion', 'tipoTarea']);
 
         if ($fecha === null) {
             $consulta->whereNull('programada_para');
@@ -35,18 +34,21 @@ class TareaService
             ->paginate(15)
             ->appends($fecha === null ? ['sin_fecha' => 1] : ['fecha' => $fecha->toDateString()]);
 
+        $personas = PersonalApi::porIds($tareas->getCollection()->pluck('asignada_a_personal_id')->filter()->unique()->values()->all());
+        $tareas->getCollection()->each(fn ($registro) => $registro->setRelation('responsable', $personas[$registro->asignada_a_personal_id] ?? null));
+
         return [
             'tareas' => $tareas,
             'fecha' => $fecha?->toDateString(),
             'instalaciones' => Instalacion::orderBy('nombre')->get(['id', 'nombre']),
             'tiposTarea' => TipoTarea::orderBy('nombre')->get(['id', 'nombre']),
-            'responsables' => Personal::activo()->orderBy('nombre')->get(['id', 'nombre']),
+            'responsables' => PersonalApi::listado(true),
         ];
     }
 
-    public function create(CrearTareaData $datos, User $autor): Tarea
+    public function create(CrearTareaData $datos, int $autorId): Tarea
     {
-        return DB::transaction(function () use ($datos, $autor): Tarea {
+        return DB::transaction(function () use ($datos, $autorId): Tarea {
             $tarea = Tarea::create([
                 'titulo' => $datos->titulo,
                 'instalacion_id' => $datos->instalacionId,
@@ -58,32 +60,32 @@ class TareaService
                 'duracion_minutos' => $datos->duracionMinutos,
                 'rutina_id' => $datos->rutinaId,
                 'estado' => 'pendiente',
-                'creada_por_user_id' => $autor->id,
+                'creada_por_user_id' => $autorId,
             ]);
 
-            $this->bitacora->registrarCambioDeEstado($tarea, $autor, null, 'pendiente');
+            $this->bitacora->registrarCambioDeEstado($tarea, $autorId, null, 'pendiente');
 
             return $tarea;
         });
     }
 
     /** @param array<string, mixed> $datos */
-    public function update(Tarea $tarea, array $datos, User $autor): void
+    public function update(Tarea $tarea, array $datos, int $autorId): void
     {
-        DB::transaction(function () use ($tarea, $datos, $autor): void {
+        DB::transaction(function () use ($tarea, $datos, $autorId): void {
             $actual = Tarea::query()->lockForUpdate()->findOrFail($tarea->id);
             $estadoAnterior = $actual->estado;
             $estado = $datos['estado'];
             $datos['realizada_en'] = $estado === 'completada' ? ($actual->realizada_en ?? now()) : null;
 
             $actual->update($datos);
-            $this->bitacora->registrarCambioDeEstado($actual, $autor, $estadoAnterior, $estado);
+            $this->bitacora->registrarCambioDeEstado($actual, $autorId, $estadoAnterior, $estado);
         });
     }
 
-    public function cambiarEstado(Tarea $tarea, string $estado, User $autor): void
+    public function cambiarEstado(Tarea $tarea, string $estado, int $autorId): void
     {
-        $this->update($tarea, ['estado' => $estado], $autor);
+        $this->update($tarea, ['estado' => $estado], $autorId);
     }
 
     public function delete(Tarea $tarea): void

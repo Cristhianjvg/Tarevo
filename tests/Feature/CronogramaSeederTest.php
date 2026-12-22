@@ -38,8 +38,8 @@ test('it loads the staff, the only user and the 28 routines of the schedule', fu
 test('it splits the routines among the four workers as in the sheet', function () {
     $this->seed(CronogramaSeeder::class);
 
-    $rutinasPorPersona = Rutina::with('responsable')->get()
-        ->countBy(fn (Rutina $rutina): string => $rutina->responsable->nombre)
+    $rutinasPorPersona = Rutina::all()
+        ->countBy(fn (Rutina $rutina): string => Personal::findOrFail($rutina->asignada_a_personal_id)->nombre)
         ->sortKeys()
         ->all();
 

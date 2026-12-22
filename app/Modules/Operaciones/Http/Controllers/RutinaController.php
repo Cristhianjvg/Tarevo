@@ -25,7 +25,7 @@ class RutinaController extends Controller
 
     public function store(StoreRutinaRequest $request): RedirectResponse
     {
-        $this->rutinaService->create($request->datos(), $request->user());
+        $this->rutinaService->create($request->datos(), $request->user()->id);
 
         return redirect()->route('rutinas.index')->with('success', 'Rutina creada exitosamente.');
     }
@@ -54,7 +54,7 @@ class RutinaController extends Controller
     {
         $fecha = $request->fecha();
 
-        $tarea = $this->rutinaService->crearTarea($rutina, $fecha, $request->validated('hora'), $request->user());
+        $tarea = $this->rutinaService->crearTarea($rutina, $fecha, $request->validated('hora'), $request->user()->id);
 
         return back()->with('success', "Tarea «{$tarea->titulo}» creada para el {$fecha->format('d/m/Y')}.");
     }

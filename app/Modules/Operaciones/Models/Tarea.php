@@ -2,8 +2,6 @@
 
 namespace App\Modules\Operaciones\Models;
 
-use App\Modules\Configuracion\Models\User;
-use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,16 +52,6 @@ class Tarea extends Model
             'realizada_en' => 'datetime',
             'duracion_minutos' => 'integer',
         ];
-    }
-
-    public function creador(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'creada_por_user_id');
-    }
-
-    public function responsable(): BelongsTo
-    {
-        return $this->belongsTo(Personal::class, 'asignada_a_personal_id');
     }
 
     public function instalacion(): BelongsTo

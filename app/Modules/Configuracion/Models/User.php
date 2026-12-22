@@ -2,15 +2,15 @@
 
 namespace App\Modules\Configuracion\Models;
 
-use App\Modules\Personal\Models\Personal;
+use App\Modules\Personal\PublicApi\PersonaData;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Modules\Personal\PublicApi\PersonalApi;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -40,9 +40,10 @@ class User extends Authenticatable
         ];
     }
 
-    public function personal(): BelongsTo
+    /** @return Attribute<PersonaData|null, never> */
+    protected function personal(): Attribute
     {
-        return $this->belongsTo(Personal::class);
+        return Attribute::get(fn () => $this->relations['personal'] ?? PersonalApi::buscar($this->personal_id));
     }
 
     /**

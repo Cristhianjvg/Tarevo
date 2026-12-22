@@ -41,14 +41,14 @@ class TareaController extends Controller
             descripcion: $datos['descripcion'] ?? null,
             programadaPara: $fecha === null ? null : DateTimeImmutable::createFromInterface($fecha),
             duracionMinutos: isset($datos['duracion_minutos']) ? (int) $datos['duracion_minutos'] : null,
-        ), $request->user());
+        ), $request->user()->id);
 
         return redirect()->route('tareas.index')->with('success', 'Tarea creada exitosamente.');
     }
 
     public function update(UpdateTareaRequest $request, Tarea $tarea): RedirectResponse
     {
-        $this->tareaService->update($tarea, $request->validated(), $request->user());
+        $this->tareaService->update($tarea, $request->validated(), $request->user()->id);
 
         return redirect()->route('tareas.index')->with('success', 'Tarea actualizada exitosamente.');
     }
@@ -57,7 +57,7 @@ class TareaController extends Controller
     {
         $estado = $request->validated('estado');
 
-        $this->tareaService->cambiarEstado($tarea, $estado, $request->user());
+        $this->tareaService->cambiarEstado($tarea, $estado, $request->user()->id);
 
         return back()->with('success', "Tarea «{$tarea->titulo}» marcada como ".mb_strtolower(Tarea::ESTADOS[$estado]).'.');
     }
