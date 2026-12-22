@@ -2,12 +2,13 @@
 
 namespace App\Modules\Operaciones\Services;
 
+use App\Modules\Operaciones\DTOs\CrearTareaData;
 use App\Modules\Operaciones\Models\Instalacion;
 use App\Modules\Operaciones\Models\Tarea;
 use App\Modules\Operaciones\Models\TipoTarea;
-use App\Modules\Operaciones\Tareas\DTOs\CrearTareaData;
 use App\Modules\Personal\PublicApi\PersonalApi;
 use Carbon\CarbonInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TareaService
@@ -17,22 +18,7 @@ class TareaService
     /** @return array<string, mixed> */
     public function getAll(?CarbonInterface $fecha): array
     {
-        $consulta = Tarea::with(['instalacion', 'tipoTarea']);
-
-        if ($fecha === null) {
-            $consulta->whereNull('programada_para');
-        } else {
-            $inicio = $fecha->copy()->startOfDay();
-            $consulta->where('programada_para', '>=', $inicio)
-                ->where('programada_para', '<', $inicio->copy()->addDay());
-        }
-
-        $tareas = $consulta
-            ->orderBy('programada_para')
-            ->orderBy('titulo')
-            ->orderBy('id')
-            ->paginate(15)
-            ->appends($fecha === null ? ['sin_fecha' => 1] : ['fecha' => $fecha->toDateString()]);
+        $tareas = $this->listar($fecha);
 
         $personas = PersonalApi::porIds($tareas->getCollection()->pluck('asignada_a_personal_id')->filter()->unique()->values()->all());
         $tareas->getCollection()->each(fn ($registro) => $registro->setRelation('responsable', $personas[$registro->asignada_a_personal_id] ?? null));
@@ -44,6 +30,32 @@ class TareaService
             'tiposTarea' => TipoTarea::orderBy('nombre')->get(['id', 'nombre']),
             'responsables' => PersonalApi::listado(true),
         ];
+    }
+
+    /** @return LengthAwarePaginator<int, Tarea> */
+    public function listar(?CarbonInterface $fecha, ?int $responsableId = null): LengthAwarePaginator
+    {
+        $consulta = Tarea::with(['instalacion', 'tipoTarea']);
+
+        if ($responsableId !== null) {
+            $consulta->where('asignada_a_personal_id', $responsableId);
+        }
+
+        if ($fecha === null) {
+            $consulta->whereNull('programada_para');
+        } else {
+            $inicio = $fecha->copy()->startOfDay();
+            $consulta->where('programada_para', '>=', $inicio)
+                ->where('programada_para', '<', $inicio->copy()->addDay());
+        }
+
+        return $consulta
+            ->orderBy('programada_para')
+            ->orderBy('titulo')
+            ->orderBy('id')
+            ->paginate(15)
+            ->appends($fecha === null ? ['sin_fecha' => 1] : ['fecha' => $fecha->toDateString()]);
+
     }
 
     public function create(CrearTareaData $datos, int $autorId): Tarea

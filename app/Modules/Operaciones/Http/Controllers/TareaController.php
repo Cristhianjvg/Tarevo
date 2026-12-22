@@ -3,13 +3,13 @@
 namespace App\Modules\Operaciones\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Operaciones\DTOs\CrearTareaData;
 use App\Modules\Operaciones\Http\Requests\CambiarEstadoTareaRequest;
 use App\Modules\Operaciones\Http\Requests\ListarTareasRequest;
 use App\Modules\Operaciones\Http\Requests\StoreTareaRequest;
 use App\Modules\Operaciones\Http\Requests\UpdateTareaRequest;
 use App\Modules\Operaciones\Models\Tarea;
 use App\Modules\Operaciones\Services\TareaService;
-use App\Modules\Operaciones\Tareas\DTOs\CrearTareaData;
 use DateTimeImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;

@@ -375,6 +375,76 @@ Avoid:
 - Processor
 - GeneralService
 
+### Naming Consistency (cross-cutting)
+
+The same concept must have exactly one name across every layer that
+touches it — the controller, the service, the FormRequest, the Blade
+`name=` attribute, the query-string key. A codebase that grew for
+years without this discipline ends up with three spellings of "date
+range" and four ways to read "the current tenant." Sort every naming
+inconsistency into one of three tiers before touching anything —
+mixing tiers in one pass is how a "safe" cleanup breaks a saved
+bookmark:
+
+| Tier | What the name touches | Fix |
+|---|---|---|
+| **Mechanical** | Only PHP internals — a local var, a private method, a class-internal helper. Nothing outside the file has to change in lockstep. | Rename within the authorized scope; lint and test as appropriate. |
+| **Field-coupled** | Also a wire format — an HTML `name=`, a query-string key, a DB column. Every view/route/migration that speaks that string must change together, in the same commit. | Coordinated rename, not a blind find-replace — grep every layer first (controller, service, FormRequest, every Blade view, every test payload) and change them all at once. |
+| **Domain call** | Two genuinely different concepts wearing similar clothes, or a deliberate split (an internal term next to the audience-facing one). | Don't rename. Document which term belongs to which audience instead. |
+
+Concrete rules that came out of applying this to a real 47-item audit
+(SoffCaja):
+
+- **Tenant/current-company access**: where tenant isolation exists, use trusted context consistently. Do not infer tenancy from a creator user id. Evaluate shared accessors before introducing inheritance.
+- **PDF generation**: always the framework's PDF facade
+  (`\PDF::loadView(...)`), never instantiate the underlying PDF engine
+  directly. Page footer / pagination stamping goes through one shared
+  helper on the base Controller, never redrawn by hand per-controller
+  — a hardcoded footer coordinate is a bug waiting for the next page
+  size change.
+- **Date-range filters**: pick one pair of names (e.g.
+  `fechaDesde`/`fechaHasta`) and use it in the query string, the
+  FormRequest rule keys (including cross-field rules like
+  `after_or_equal:fechaDesde`), the Blade `name=`/`id=` attributes,
+  the `$filters` array keys, and every service method signature that
+  receives them. This is field-coupled — rename it everywhere in one
+  change, verified by grepping controllers + services + views + tests
+  for every old spelling before starting.
+- **The mutated entity's id in a request body**: prefer an explicit
+  `id_{entidad}` (`id_socio`, `id_deposito`) over a bare `id` when
+  legibility matters more than REST convention — a bare `id` is
+  ambiguous without checking which endpoint it's posted to. Whichever
+  you choose, it's field-coupled: the FormRequest rule key, the
+  controller's `$request->id_x`, and the hidden `<input name="id_x">`
+  in the Blade form must all agree.
+- **A field name that lies about what it holds** (e.g. `idtipo`
+  actually meaning `idtipotransaccion`) outranks a merely-inconsistent
+  one — propose a scoped correction and check compatibility before changing it.
+- **Person/role terminology**: before unifying two names for what
+  looks like the same person, check whether they're actually
+  addressing two different audiences (staff-facing vs.
+  self-service-portal-facing, internal vs. API-facing) rather than
+  being sloppy duplication. If so, that's not an inconsistency to
+  fix — document which term belongs to which audience so the next dev
+  doesn't "fix" it either. A genuine duplication (the same cashier
+  called `tesorero` in one layer and `recaudador`/`iduser` in
+  another) *should* collapse to one term.
+- **Flag/enum-like columns**: respect domain values and the existing schema; strings and integers can both be valid. Value/type changes are not naming cleanups. Verify data and migration rollback in isolation first.
+- **Class / table / controller naming**: a Model is singular
+  PascalCase, its Controller is `{Model}Controller`, its table is the
+  snake_case plural of the model. When an existing codebase already
+  diverges from this (a `Tipoahorros` model with no `$table` pointing
+  at a `tipocuentas` table via a `TipoahorroController`) — renaming
+  the **PHP class** is mechanical (git tracks it, tests catch a miss);
+  renaming the **DB table** is a real migration with real risk (every
+  environment that already ran the old migration needs the rename
+  applied in order, and anything outside the app querying the table
+  directly breaks silently). Price them separately, and default to
+  **not** renaming code that already works correctly just to satisfy
+  the convention — apply this naming scheme to new code from day one
+  instead of retrofitting stable legacy code, unless the current name
+  is actively causing bugs.
+
 ## UI examples
 
 Use the Soffi UI skill for forms, validation feedback and modal markup. Do not duplicate Bootstrap/jQuery examples or custom component validation here. Backend validation remains authoritative.

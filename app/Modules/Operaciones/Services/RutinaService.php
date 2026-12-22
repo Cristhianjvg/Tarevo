@@ -2,11 +2,11 @@
 
 namespace App\Modules\Operaciones\Services;
 
+use App\Modules\Operaciones\DTOs\CrearTareaData;
 use App\Modules\Operaciones\Models\Instalacion;
 use App\Modules\Operaciones\Models\Rutina;
 use App\Modules\Operaciones\Models\Tarea;
 use App\Modules\Operaciones\Models\TipoTarea;
-use App\Modules\Operaciones\Tareas\DTOs\CrearTareaData;
 use App\Modules\Personal\PublicApi\PersonalApi;
 use Carbon\CarbonInterface;
 use DateTimeImmutable;

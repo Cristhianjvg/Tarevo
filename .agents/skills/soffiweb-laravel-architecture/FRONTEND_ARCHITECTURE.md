@@ -6,7 +6,8 @@ Organize views by business module, not by output format.
 
 This file defines structure and ownership.
 
-UI/UX, visual system, components, and styling rules belong to `soffi-ui`, not here.
+UI/UX, visual system, components, and styling rules belong to the `soffi-ui`
+skill published by `soffiweb/soffi-ui`, not here.
 
 Good:
 

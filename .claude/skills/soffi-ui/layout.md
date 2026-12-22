@@ -51,10 +51,11 @@
         </button>
 
         {{-- Logo de la empresa/tenant activo, no el logo de la plataforma.
-             Fallback a icono cuando la empresa no tiene logo cargado --}}
+             .sw-topbar-logo-company lo pone sobre blanco (legible en tema
+             oscuro). Fallback a icono cuando la empresa no tiene logo cargado --}}
         <span class="sw-topbar-app">
           @if ($headerCompanyLogoUrl)
-            <img src="{{ $headerCompanyLogoUrl }}" alt="{{ $headerCompanyName }}" class="sw-topbar-logo">
+            <img src="{{ $headerCompanyLogoUrl }}" alt="{{ $headerCompanyName }}" class="sw-topbar-logo sw-topbar-logo-company">
           @else
             <span class="sw-topbar-logo-fallback" aria-hidden="true">
               <i class="fa-solid fa-building-columns"></i>
@@ -217,7 +218,7 @@
 | Variable             | Descripción                                     |
 | -------------------- | ----------------------------------------------- |
 | `$headerCompanyName` | Empresa o tenant activo                         |
-| `$headerCompanyLogoUrl` | URL del logo de la empresa/tenant, o `null` si no tiene uno cargado (usar `.sw-topbar-logo-fallback` + icono en ese caso) |
+| `$headerCompanyLogoUrl` | URL del logo de la empresa/tenant, o `null` si no tiene uno cargado (usar `.sw-topbar-logo-fallback` + icono en ese caso). El `<img>` lleva `.sw-topbar-logo .sw-topbar-logo-company`: fondo blanco en ambos temas, 38 px de alto y máximo 140 px de ancho (34 × 76 px en celular), para logos cuadrados u horizontales |
 | `$headerPeriodLabel` | Período vigente (ej. `2025-01-01 – 2025-12-31`) |
 | `$displayName`       | Nombre del usuario autenticado                  |
 | `$roleLabel`         | Rol o cargo del usuario                         |

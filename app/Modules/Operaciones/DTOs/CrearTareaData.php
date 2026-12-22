@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Operaciones\Tareas\DTOs;
+namespace App\Modules\Operaciones\DTOs;
 
 use DateTimeImmutable;
 

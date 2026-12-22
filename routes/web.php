@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Configuracion\Http\Controllers\Api\SesionController;
 use App\Modules\Configuracion\Http\Controllers\LoginController;
 use App\Modules\Configuracion\Http\Controllers\UsuarioController;
 use App\Modules\Operaciones\Http\Controllers\InstalacionController;
@@ -8,7 +9,9 @@ use App\Modules\Operaciones\Http\Controllers\TareaBitacoraController;
 use App\Modules\Operaciones\Http\Controllers\TareaController;
 use App\Modules\Operaciones\Http\Controllers\TipoTareaController;
 use App\Modules\Personal\Http\Controllers\PersonalController;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\View;
 
 Route::get('/', [LoginController::class, 'show'])->middleware('guest')->name('login');
 
@@ -55,3 +58,22 @@ Route::get('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'index'])
 Route::post('/tarea/{tarea}/bitacora', [TareaBitacoraController::class, 'store'])->middleware('auth')->name('tareas.bitacora.store');
 Route::get('/tarea/{tarea}/bitacora/{bitacora}/foto', [TareaBitacoraController::class, 'foto'])
     ->middleware('auth')->scopeBindings()->name('tareas.bitacora.foto');
+
+Route::prefix('api/v1')->name('api.v1.')->middleware('throttle:60,1')->group(function (): void {
+    Route::get('/sesion', [SesionController::class, 'show'])->name('sesion.show');
+    Route::post('/sesion', [SesionController::class, 'store'])->name('sesion.store');
+    Route::delete('/sesion', [SesionController::class, 'destroy'])->middleware('auth')->name('sesion.destroy');
+    Route::get('/tareas', [App\Modules\Operaciones\Http\Controllers\Api\TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
+});
+
+Route::get('/api/docs', function (): View {
+    abort_unless(app()->environment(['local', 'testing']), 404);
+
+    return view('docs.index');
+})->name('api.docs');
+
+Route::get('/api/docs/openapi.json', function (): JsonResponse {
+    abort_unless(app()->environment(['local', 'testing']), 404);
+
+    return response()->json(json_decode(file_get_contents(resource_path('openapi/tarevo.json')), true, flags: JSON_THROW_ON_ERROR));
+})->name('api.docs.spec');
