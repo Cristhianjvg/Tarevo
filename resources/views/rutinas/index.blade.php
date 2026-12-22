@@ -202,7 +202,7 @@
                 document.getElementById('tarea_rutina_action').value = btn.dataset.action;
                 document.getElementById('tarea_rutina_nombre').value = btn.dataset.nombre;
                 document.getElementById('tareaDeRutinaNombre').textContent = btn.dataset.nombre;
-                document.getElementById('tarea_rutina_fecha').value = '';
+                document.getElementById('tarea_rutina_fecha').value = formulario.dataset.fechaHoy;
                 document.getElementById('tarea_rutina_hora').value = btn.dataset.hora;
                 formulario.querySelectorAll('.sw-hint-error').forEach(function (mensaje) { mensaje.remove(); });
                 formulario.querySelectorAll('.sw-error').forEach(function (campo) { campo.classList.remove('sw-error'); });

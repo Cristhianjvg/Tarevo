@@ -20,7 +20,10 @@ class RutinaController extends Controller
     {
         abort_unless($request->user()->puedeGestionarOperacion(), 403);
 
-        return view('rutinas.index', $this->rutinaService->getAll());
+        return view('rutinas.index', [
+            ...$this->rutinaService->getAll(),
+            'fechaTareaInicial' => today()->toDateString(),
+        ]);
     }
 
     public function store(StoreRutinaRequest $request): RedirectResponse

@@ -214,3 +214,21 @@ test('creating a task by hand requires a date and time in the expected formats',
 
     $this->assertDatabaseCount('tareas', 0);
 });
+
+test('the routine task modal defaults to today', function () {
+    $this->travelTo('2026-12-08 10:00:00');
+
+    $this->actingAs(User::factory()->supervisor()->create())->get(route('rutinas.index'))
+        ->assertOk()
+        ->assertSee('data-fecha-hoy="2026-12-08"', false)
+        ->assertSee('id="tarea_rutina_fecha" name="fecha" type="date" value="2026-12-08"', false);
+});
+
+test('the routine task modal preserves the submitted date after validation', function () {
+    $this->travelTo('2026-12-08 10:00:00');
+
+    $this->actingAs(User::factory()->supervisor()->create())
+        ->withSession(['_old_input' => ['_modal' => 'tarea', 'fecha' => '2026-12-25']])
+        ->get(route('rutinas.index'))->assertOk()
+        ->assertSee('id="tarea_rutina_fecha" name="fecha" type="date" value="2026-12-25"', false);
+});

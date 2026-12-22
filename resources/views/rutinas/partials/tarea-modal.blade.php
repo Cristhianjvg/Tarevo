@@ -14,7 +14,7 @@
             </button>
         </div>
 
-        <form id="tareaDeRutinaForm" method="POST" action="{{ $reopenTarea ? old('_action') : '' }}">
+        <form id="tareaDeRutinaForm" data-fecha-hoy="{{ $fechaTareaInicial }}" method="POST" action="{{ $reopenTarea ? old('_action') : '' }}">
             @csrf
             <input type="hidden" name="_modal" value="tarea">
             <input type="hidden" name="_action" id="tarea_rutina_action" value="{{ $reopenTarea ? old('_action') : '' }}">
@@ -24,7 +24,7 @@
                 <div class="sw-col-6">
                     <div class="sw-field">
                         <label class="sw-label" for="tarea_rutina_fecha">Fecha</label>
-                        <input class="sw-input @error('fecha') sw-error @enderror" id="tarea_rutina_fecha" name="fecha" type="date" value="{{ old('fecha') }}" required>
+                        <input class="sw-input @error('fecha') sw-error @enderror" id="tarea_rutina_fecha" name="fecha" type="date" value="{{ old('fecha', $fechaTareaInicial) }}" required>
                         @error('fecha')
                             <span class="sw-hint-error">{{ $message }}</span>
                         @enderror
