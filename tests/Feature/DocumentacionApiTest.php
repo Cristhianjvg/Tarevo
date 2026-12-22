@@ -13,7 +13,15 @@ test('the documentation serves the local interactive client and OpenAPI contract
     $spec = $response->json();
     foreach ($spec['paths'] as $path => $operations) {
         foreach ($operations as $method => $operation) {
-            $route = Route::getRoutes()->match(Request::create('/api/v1'.$path, strtoupper($method)));
+            $parameters = array_merge($operations['parameters'] ?? [], $operation['parameters'] ?? []);
+            $resolvedPath = preg_replace_callback('/\\{([^}]+)\\}/', function (array $match) use ($parameters): string {
+                $parameter = collect($parameters)->first(fn (array $parameter): bool => $parameter['in'] === 'path' && $parameter['name'] === $match[1]);
+                $example = $parameter['example'] ?? $parameter['schema']['example'] ?? null;
+                expect($example)->not->toBeNull();
+
+                return rawurlencode((string) $example);
+            }, $path);
+            $route = Route::getRoutes()->match(Request::create('/api/v1'.$resolvedPath, strtoupper($method)));
             expect($route->getName())->not->toBeNull();
             expect($operation['responses'])->toHaveKey('200');
         }

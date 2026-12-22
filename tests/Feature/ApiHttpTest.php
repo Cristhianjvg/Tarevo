@@ -134,3 +134,65 @@ test('HTTP session identifies the current person without exposing account creden
         ->assertJsonMissingPath('usuario.password')
         ->assertJsonMissingPath('usuario.email');
 });
+
+test('HTTP task detail only exposes the assigned persons task', function (bool $supervisor) {
+    $usuario = $supervisor ? User::factory()->supervisor()->create() : User::factory()->create();
+    $propia = crearTarea($usuario, [
+        'asignada_a_personal_id' => $usuario->personal_id,
+        'programada_para' => '2026-12-01 08:30:00',
+        'observaciones' => 'Información interna',
+    ]);
+    $otraPersona = User::factory()->create();
+    $ajena = crearTarea($usuario, ['asignada_a_personal_id' => $otraPersona->personal_id]);
+    $sinAsignar = crearTarea($usuario);
+
+    $respuesta = $this->actingAs($usuario)->getJson('/api/v1/tareas/'.$propia->id.'?asignada_a_personal_id='.$otraPersona->personal_id);
+    $respuesta->assertOk()->assertJsonPath('data.id', $propia->id)
+        ->assertJsonMissingPath('data.observaciones')->assertJsonMissingPath('data.creada_por_user_id')
+        ->assertJsonMissingPath('meta')->assertJsonMissingPath('links');
+    expect(array_keys($respuesta->json('data')))->toBe([
+        'id', 'titulo', 'descripcion', 'estado', 'prioridad', 'duracion_minutos',
+        'programada_para', 'realizada_en', 'instalacion', 'tipo_tarea',
+    ]);
+    expect($respuesta->headers->get('Cache-Control'))->toContain('private', 'no-store');
+    $this->getJson('/api/v1/tareas/'.$ajena->id)->assertNotFound();
+    $this->getJson('/api/v1/tareas/'.$sinAsignar->id)->assertNotFound();
+    $this->getJson('/api/v1/tareas/999999')->assertNotFound();
+})->with([false, true]);
+
+test('HTTP task detail requires authentication even without an Accept header', function () {
+    $usuario = User::factory()->create();
+    $tarea = crearTarea($usuario);
+
+    $this->get('/api/v1/tareas/'.$tarea->id)->assertUnauthorized();
+    $this->getJson('/api/v1/tareas/999999')->assertUnauthorized();
+});
+
+test('HTTP task detail rejects invalid identifiers without coercion', function (string $id) {
+    $this->actingAs(User::factory()->create())->getJson('/api/v1/tareas/'.$id)->assertNotFound();
+})->with(['abc', '-1', '1.5', '9999999999999999999999999999999999999']);
+
+test('HTTP task detail accepts an assigned task without a schedule', function () {
+    $usuario = User::factory()->create();
+    $tarea = crearTarea($usuario, ['asignada_a_personal_id' => $usuario->personal_id]);
+
+    $this->actingAs($usuario)->getJson('/api/v1/tareas/'.$tarea->id)
+        ->assertOk()->assertJsonPath('data.programada_para', null);
+});
+
+test('HTTP task detail reuses the listing representation', function () {
+    $usuario = User::factory()->create();
+    $tarea = crearTarea($usuario, ['asignada_a_personal_id' => $usuario->personal_id, 'programada_para' => '2026-12-01 08:30:00']);
+
+    $detalle = $this->actingAs($usuario)->getJson('/api/v1/tareas/'.$tarea->id)->assertOk()->json('data');
+    $this->getJson(route('api.v1.tareas.index', ['fecha' => '2026-12-01']))
+        ->assertOk()->assertJsonPath('data.0', $detalle);
+});
+
+test('HTTP task detail fails closed if the in-memory identity has no person', function () {
+    $usuario = User::factory()->create();
+    $tarea = crearTarea($usuario);
+    $usuario->setAttribute('personal_id', null);
+
+    $this->actingAs($usuario)->getJson('/api/v1/tareas/'.$tarea->id)->assertNotFound();
+});

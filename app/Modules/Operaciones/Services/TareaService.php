@@ -58,6 +58,13 @@ class TareaService
 
     }
 
+    public function buscarAsignada(int $tareaId, int $responsableId): Tarea
+    {
+        return Tarea::with(['instalacion', 'tipoTarea'])
+            ->where('asignada_a_personal_id', $responsableId)
+            ->findOrFail($tareaId);
+    }
+
     public function create(CrearTareaData $datos, int $autorId): Tarea
     {
         return DB::transaction(function () use ($datos, $autorId): Tarea {

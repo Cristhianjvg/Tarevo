@@ -263,6 +263,79 @@
           }
         }
       }
+    },
+    "/tareas/{tarea}": {
+      "get": {
+        "tags": [
+          "Tareas"
+        ],
+        "operationId": "consultarMiTarea",
+        "summary": "Consultar una tarea propia",
+        "description": "Sesión de navegador obligatoria. Solo la persona asignada puede consultar la tarea, incluso siendo supervisor. Una tarea ajena, sin asignar o inexistente responde 404. No aplica filtros de fecha del listado.",
+        "parameters": [
+          {
+            "name": "tarea",
+            "in": "path",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tarea asignada al usuario autenticado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Tarea"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Debes iniciar sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tarea no disponible para esta persona o identificador inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

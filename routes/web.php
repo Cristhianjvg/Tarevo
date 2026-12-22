@@ -64,6 +64,7 @@ Route::prefix('api/v1')->name('api.v1.')->middleware('throttle:60,1')->group(fun
     Route::post('/sesion', [SesionController::class, 'store'])->name('sesion.store');
     Route::delete('/sesion', [SesionController::class, 'destroy'])->middleware('auth')->name('sesion.destroy');
     Route::get('/tareas', [App\Modules\Operaciones\Http\Controllers\Api\TareaController::class, 'index'])->middleware('auth')->name('tareas.index');
+    Route::get('/tareas/{tarea}', [App\Modules\Operaciones\Http\Controllers\Api\TareaController::class, 'show'])->middleware('auth')->whereNumber('tarea')->name('tareas.show');
 });
 
 Route::get('/api/docs', function (): View {
