@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Tarea;
-use App\Models\TareaBitacora;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Operaciones\Models\TareaBitacora;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;

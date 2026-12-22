@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Tarea;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Carbon;
 
@@ -140,3 +140,28 @@ test('the task list rejects an invalid date', function () {
         ->assertRedirect(route('tareas.index'))
         ->assertSessionHasErrors(['fecha' => 'Selecciona una fecha válida.']);
 });
+
+test('task creation keeps its author and initial state outside client input', function (?string $fecha) {
+    $autor = User::factory()->create();
+    $otroUsuario = User::factory()->create();
+
+    $this->actingAs($autor)->post(route('tareas.store'), datosDeTarea([
+        'programada_para' => $fecha,
+        'duracion_minutos' => null,
+        'creada_por_user_id' => $otroUsuario->id,
+        'estado' => 'completada',
+        'realizada_en' => '2026-12-10 12:00:00',
+    ]))->assertRedirect(route('tareas.index'))->assertSessionHasNoErrors();
+
+    $tarea = Tarea::sole();
+    expect($tarea)
+        ->creada_por_user_id->toBe($autor->id)
+        ->estado->toBe('pendiente')
+        ->realizada_en->toBeNull()
+        ->duracion_minutos->toBeNull();
+    expect($tarea->programada_para?->format('Y-m-d H:i:s'))->toBe($fecha);
+    expect($tarea->bitacoras()->sole())
+        ->user_id->toBe($autor->id)
+        ->estado_anterior->toBeNull()
+        ->estado_nuevo->toBe('pendiente');
+})->with([null, '2026-12-10 08:30:00']);

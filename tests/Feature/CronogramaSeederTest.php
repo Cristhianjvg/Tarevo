@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Personal\Models\Personal;
 use Database\Seeders\CronogramaSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Env;

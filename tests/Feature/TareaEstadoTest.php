@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\TareaBitacora;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\TareaBitacora;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 

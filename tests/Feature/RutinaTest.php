@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\Tarea;
-use App\Models\TipoTarea;
-use App\Models\User;
-use App\Services\RutinaService;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Operaciones\Services\RutinaService;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);

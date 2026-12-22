@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Rutina;
-use App\Models\Tarea;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Operaciones\Models\Tarea;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);

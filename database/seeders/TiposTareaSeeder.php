@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\TipoTarea;
+use App\Modules\Operaciones\Models\TipoTarea;
 use Illuminate\Database\Seeder;
 
 class TiposTareaSeeder extends Seeder

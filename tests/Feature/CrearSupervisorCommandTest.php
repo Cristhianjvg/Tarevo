@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Rol;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 

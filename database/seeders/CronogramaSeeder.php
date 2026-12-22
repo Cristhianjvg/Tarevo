@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\Rutina;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;

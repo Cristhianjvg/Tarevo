@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Personal;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PersonalFactory extends Factory
 {
+    protected $model = Personal::class;
+
     /**
      * Define the model's default state.
      *

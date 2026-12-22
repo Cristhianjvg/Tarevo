@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Requests\Auth\LoginRequest;
-use App\Models\User;
+use App\Modules\Configuracion\Http\Requests\LoginRequest;
+use App\Modules\Configuracion\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

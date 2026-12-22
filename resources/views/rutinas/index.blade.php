@@ -56,7 +56,7 @@
                                 <div class="sw-text-stack">
                                     <span class="sw-table-title">{{ $rutina->nombre }}</span>
                                     <span class="sw-table-subtitle">
-                                        <span class="sw-badge {{ $coloresPrioridad[$rutina->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Models\Tarea::PRIORIDADES[$rutina->prioridad] ?? $rutina->prioridad }}</span>
+                                        <span class="sw-badge {{ $coloresPrioridad[$rutina->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Modules\Operaciones\Models\Tarea::PRIORIDADES[$rutina->prioridad] ?? $rutina->prioridad }}</span>
                                         {{ $rutina->instalacion->nombre }} · {{ $rutina->tipoTarea->nombre }}
                                     </span>
                                 </div>

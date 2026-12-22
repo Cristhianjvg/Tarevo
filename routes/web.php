@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\InstalacionController;
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\PersonalController;
-use App\Http\Controllers\RutinaController;
-use App\Http\Controllers\TareaBitacoraController;
-use App\Http\Controllers\TareaController;
-use App\Http\Controllers\TipoTareaController;
-use App\Http\Controllers\UsuarioController;
+use App\Modules\Configuracion\Http\Controllers\LoginController;
+use App\Modules\Configuracion\Http\Controllers\UsuarioController;
+use App\Modules\Operaciones\Http\Controllers\InstalacionController;
+use App\Modules\Operaciones\Http\Controllers\RutinaController;
+use App\Modules\Operaciones\Http\Controllers\TareaBitacoraController;
+use App\Modules\Operaciones\Http\Controllers\TareaController;
+use App\Modules\Operaciones\Http\Controllers\TipoTareaController;
+use App\Modules\Personal\Http\Controllers\PersonalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'show'])->middleware('guest')->name('login');

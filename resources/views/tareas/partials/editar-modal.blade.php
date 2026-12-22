@@ -93,7 +93,7 @@
                     <div class="sw-field">
                         <label class="sw-label" for="edit_tarea_estado">Estado</label>
                         <select class="sw-select @if ($reopenEdit) @error('estado') sw-error @enderror @endif" id="edit_tarea_estado" name="estado" required>
-                            @foreach (\App\Models\Tarea::ESTADOS as $valor => $etiqueta)
+                            @foreach (\App\Modules\Operaciones\Models\Tarea::ESTADOS as $valor => $etiqueta)
                                 <option value="{{ $valor }}" @selected($reopenEdit && old('estado') === $valor)>{{ $etiqueta }}</option>
                             @endforeach
                         </select>
@@ -106,7 +106,7 @@
                     <div class="sw-field">
                         <label class="sw-label" for="edit_tarea_prioridad">Prioridad</label>
                         <select class="sw-select @if ($reopenEdit) @error('prioridad') sw-error @enderror @endif" id="edit_tarea_prioridad" name="prioridad" required>
-                            @foreach (\App\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
+                            @foreach (\App\Modules\Operaciones\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
                                 <option value="{{ $valor }}" @selected($reopenEdit && old('prioridad') === $valor)>{{ $etiqueta }}</option>
                             @endforeach
                         </select>

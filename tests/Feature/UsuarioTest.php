@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Personal\Models\Personal;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -51,7 +51,7 @@ test('a supervisor can give a person a user with several roles', function () {
         ->assertRedirect(route('usuarios.index'))
         ->assertSessionHas('success', 'Usuario creado exitosamente.');
 
-    $usuario = $fabian->usuario;
+    $usuario = User::where('personal_id', $fabian->id)->sole();
     expect($usuario)
         ->username->toBe('fabian')
         ->nombre->toBe('Fabian')

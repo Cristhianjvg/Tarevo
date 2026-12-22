@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Configuracion\Console\Commands\CrearSupervisor;
+use App\Modules\Operaciones\Console\Commands\GenerarTareasDeRutinas;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        CrearSupervisor::class,
+        GenerarTareasDeRutinas::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo(fn () => route('dashboard'));
 

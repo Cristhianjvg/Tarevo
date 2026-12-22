@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
@@ -58,7 +58,7 @@ test('a supervisor can add a person without a user', function () {
         ->cargo->toBe('Auxiliar de Mantenimiento')
         ->telefono->toBe('0991234567')
         ->activo->toBeTrue()
-        ->and($persona->usuario)->toBeNull();
+        ->and(User::where('personal_id', $persona->id)->exists())->toBeFalse();
 });
 
 test('a person needs a name', function () {

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Instalacion;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class InstalacionFactory extends Factory
 {
+    protected $model = Instalacion::class;
+
     /**
      * Define the model's default state.
      *
