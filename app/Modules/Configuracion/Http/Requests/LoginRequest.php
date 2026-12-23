@@ -55,6 +55,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->claveDeLimite());
+            RateLimiter::hit($this->claveDeCuenta());
 
             throw ValidationException::withMessages([
                 'email' => 'El correo o la contraseña no son correctos.',
@@ -62,6 +63,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->claveDeLimite());
+        RateLimiter::clear($this->claveDeCuenta());
     }
 
     /**
@@ -69,17 +71,24 @@ class LoginRequest extends FormRequest
      */
     private function asegurarQueNoEstaBloqueado(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->claveDeLimite(), self::MAX_INTENTOS)) {
+        $clave = RateLimiter::tooManyAttempts($this->claveDeCuenta(), 20) ? $this->claveDeCuenta() : $this->claveDeLimite();
+
+        if (! RateLimiter::tooManyAttempts($clave, $clave === $this->claveDeCuenta() ? 20 : self::MAX_INTENTOS)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $segundos = RateLimiter::availableIn($this->claveDeLimite());
+        $segundos = RateLimiter::availableIn($clave);
 
         throw ValidationException::withMessages([
             'email' => 'Demasiados intentos fallidos. Inténtalo de nuevo en '.ceil($segundos / 60).' minuto(s).',
         ]);
+    }
+
+    private function claveDeCuenta(): string
+    {
+        return 'login-cuenta:'.hash('sha256', Str::lower(trim((string) $this->string('email'))));
     }
 
     private function claveDeLimite(): string

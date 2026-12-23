@@ -8,6 +8,7 @@ use App\Modules\Personal\PublicApi\PersonalApi;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class UsuarioService
 {
@@ -69,6 +70,7 @@ class UsuarioService
 
             if (! empty($datos['password'])) {
                 $usuario->password = $datos['password'];
+                $usuario->setRememberToken(Str::random(60));
             }
 
             $usuario->save();

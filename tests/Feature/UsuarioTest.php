@@ -204,3 +204,25 @@ test('the public personal directory preserves user name ordering across pages', 
         ->assertSeeInOrder(['Persona 16', 'Zzz Supervisor'])
         ->assertDontSee('Persona 15');
 });
+
+test('supervisor password reset revokes established sessions and remember tokens', function () {
+    $usuario = User::factory()->encargadoOperativo()->create();
+    $supervisor = User::factory()->supervisor()->create();
+    $tokenAnterior = $usuario->remember_token;
+    $hashAnterior = $usuario->password;
+
+    $this->actingAs($supervisor)->put(route('usuarios.update', $usuario), [
+        'username' => $usuario->username,
+        'email' => $usuario->email,
+        'roles' => $usuario->roles()->pluck('roles.id')->all(),
+        'password' => 'nueva-clave-segura',
+        'password_confirmation' => 'nueva-clave-segura',
+    ])->assertSessionHasNoErrors();
+
+    expect($usuario->fresh()->remember_token)->not->toBe($tokenAnterior);
+    expect(Hash::check('nueva-clave-segura', $usuario->fresh()->password))->toBeTrue();
+
+    $this->actingAs($usuario->fresh())->withSession(['password_hash_web' => $hashAnterior])
+        ->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->assertGuest();
+});

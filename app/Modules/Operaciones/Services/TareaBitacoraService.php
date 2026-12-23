@@ -51,6 +51,10 @@ class TareaBitacoraService
             return DB::transaction(function () use ($tarea, $datos, $ruta): TareaBitacora {
                 $actual = Tarea::query()->lockForUpdate()->findOrFail($tarea->id);
 
+                if ($actual->bitacoras()->whereNotNull('foto_evidencia')->count() >= 20) {
+                    throw ValidationException::withMessages(['foto' => 'La tarea ya tiene el máximo de 20 fotos de evidencia.']);
+                }
+
                 return $actual->bitacoras()->create([...$datos, 'foto_evidencia' => $ruta]);
             }, 3);
         } catch (Throwable $error) {
