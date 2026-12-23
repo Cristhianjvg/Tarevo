@@ -1,6 +1,6 @@
 ---
 name: testing-best-practices
-description: "Laravel test design and review. Use when selecting coverage, naming or structuring tests, choosing assertions or test data, isolating dependencies, testing HTTP or security boundaries, improving suite performance, or reviewing test value. Use framework guidance or search-docs for Pest and PHPUnit syntax."
+description: "Laravel test design and review, including read-only proposals and coverage plans for endpoints, behavior, security and module boundaries. Use when selecting tests, assertions, fixtures, isolation or reviewing test value. Consult framework documentation for version-specific Pest/PHPUnit syntax."
 license: MIT
 metadata:
   author: laravel

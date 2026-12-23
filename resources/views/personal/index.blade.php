@@ -54,8 +54,8 @@
                             </td>
                             <td>{{ $persona->telefono ?? '—' }}</td>
                             <td>
-                                @if ($persona->usuario)
-                                    <span class="sw-badge sw-badge-info">{{ $persona->usuario->username }}</span>
+                                @if (isset($cuentasPorPersona[$persona->id]))
+                                    <span class="sw-badge sw-badge-info">{{ $cuentasPorPersona[$persona->id] }}</span>
                                 @else
                                     <span class="sw-table-subtitle">Sin usuario</span>
                                 @endif
@@ -77,7 +77,7 @@
                                             onclick="abrirEditarPersonal(this)">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-                                    @unless ($persona->usuario)
+                                    @unless (isset($cuentasPorPersona[$persona->id]))
                                         <button type="button" class="sw-bico sw-bico-delete" title="Eliminar" aria-label="Eliminar"
                                                 data-action="{{ route('personal.destroy', $persona) }}"
                                                 data-nombre="{{ $persona->nombre }}"

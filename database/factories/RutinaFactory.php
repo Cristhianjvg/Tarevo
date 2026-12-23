@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class RutinaFactory extends Factory
 {
+    protected $model = Rutina::class;
+
     /**
      * Define the model's default state: todos los días a las 08:00.
      *

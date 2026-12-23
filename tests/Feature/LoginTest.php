@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Requests\Auth\LoginRequest;
-use App\Models\User;
+use App\Modules\Configuracion\Http\Requests\LoginRequest;
+use App\Modules\Configuracion\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -108,4 +108,35 @@ test('users can log out', function () {
 
     $response->assertRedirect(route('login'));
     $this->assertGuest();
+});
+
+test('account lockout applies across different client addresses and expires', function () {
+    $this->freezeTime();
+    $user = User::factory()->create();
+
+    foreach (range(1, 20) as $attempt) {
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.$attempt])
+            ->post(route('login.authenticate'), ['email' => $user->email, 'password' => 'incorrecta'])
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.100'])
+        ->post(route('login.authenticate'), ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    $this->travel(61)->seconds();
+    $this->post(route('login.authenticate'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('dashboard'));
+    $this->assertAuthenticatedAs($user);
+});
+
+test('login requests across different accounts are throttled by address', function () {
+    foreach (range(1, 30) as $attempt) {
+        $this->postJson(route('login.authenticate'), ['email' => 'persona'.$attempt.'@example.test', 'password' => 'incorrecta'])
+            ->assertUnprocessable();
+    }
+
+    $this->postJson(route('login.authenticate'), ['email' => 'otra@example.test', 'password' => 'incorrecta'])
+        ->assertTooManyRequests();
 });

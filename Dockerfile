@@ -6,6 +6,7 @@ WORKDIR /var/www/html
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
     APP_ENV=production \
+    SESSION_SECURE_COOKIE=true \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr
 

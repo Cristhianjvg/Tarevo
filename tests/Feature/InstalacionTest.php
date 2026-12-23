@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Rutina;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

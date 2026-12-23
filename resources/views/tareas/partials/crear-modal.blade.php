@@ -86,7 +86,7 @@
                     <div class="sw-field">
                         <label class="sw-label" for="tarea_prioridad">Prioridad</label>
                         <select class="sw-select @error('prioridad') sw-error @enderror" id="tarea_prioridad" name="prioridad" required>
-                            @foreach (\App\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
+                            @foreach (\App\Modules\Operaciones\Models\Tarea::PRIORIDADES as $valor => $etiqueta)
                                 <option value="{{ $valor }}" @selected(old('prioridad', 'media') === $valor)>{{ $etiqueta }}</option>
                             @endforeach
                         </select>

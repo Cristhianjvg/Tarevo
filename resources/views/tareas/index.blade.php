@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $estados = \App\Models\Tarea::ESTADOS;
+        $estados = \App\Modules\Operaciones\Models\Tarea::ESTADOS;
 
         $coloresEstado = [
             'pendiente' => 'sw-badge-warning',
@@ -116,7 +116,7 @@
                                     <a href="{{ route('tareas.bitacora.index', $tarea) }}" class="sw-table-title"
                                        title="Ver bitácora">{{ $tarea->titulo }}</a>
                                     <span class="sw-table-subtitle">
-                                        <span class="sw-badge {{ $coloresPrioridad[$tarea->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Models\Tarea::PRIORIDADES[$tarea->prioridad] ?? $tarea->prioridad }}</span>
+                                        <span class="sw-badge {{ $coloresPrioridad[$tarea->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Modules\Operaciones\Models\Tarea::PRIORIDADES[$tarea->prioridad] ?? $tarea->prioridad }}</span>
                                         {{ $tarea->instalacion->nombre }}
                                     </span>
                                 </div>

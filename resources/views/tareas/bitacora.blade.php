@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $estados = \App\Models\Tarea::ESTADOS;
+        $estados = \App\Modules\Operaciones\Models\Tarea::ESTADOS;
     @endphp
 
     <div class="sw-page-header sw-crud-head">

@@ -1,11 +1,11 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Tarea;
-use App\Models\TareaBitacora;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Operaciones\Models\TareaBitacora;
+use App\Modules\Operaciones\Models\TipoTarea;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -15,7 +15,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->user = User::factory()
-        ->for(Personal::factory()->state(['nombre' => 'Ana Torres']))
+        ->state(['personal_id' => Personal::factory()->state(['nombre' => 'Ana Torres'])])
         ->create();
 });
 
@@ -233,4 +233,39 @@ test('deleting a task removes its stored evidence', function () {
 
     $this->assertModelMissing($tarea);
     $disco->assertMissing($ruta);
+});
+
+test('the evidence quota rejects additional photos and removes the rejected file', function () {
+    $disco = Storage::fake('local');
+    $tarea = crearTarea($this->user);
+    foreach (range(1, 19) as $numero) {
+        $tarea->bitacoras()->create(['user_id' => $this->user->id, 'foto_evidencia' => 'anterior-'.$numero.'.jpg']);
+    }
+
+    $this->actingAs($this->user)->post(route('tareas.bitacora.store', $tarea), [
+        'foto' => UploadedFile::fake()->image('permitida.jpg'),
+    ])->assertSessionHasNoErrors();
+    expect($tarea->bitacoras()->count())->toBe(20);
+    $archivos = $disco->allFiles();
+    expect($archivos)->toHaveCount(1);
+
+    $this->post(route('tareas.bitacora.store', $tarea), [
+        'foto' => UploadedFile::fake()->image('rechazada.jpg'),
+    ])->assertSessionHasErrors(['foto' => 'La tarea ya tiene el máximo de 20 fotos de evidencia.']);
+    expect($tarea->bitacoras()->count())->toBe(20);
+    expect($disco->allFiles())->toBe($archivos);
+
+    $this->post(route('tareas.bitacora.store', $tarea), ['nota' => 'Una nota sigue permitida.'])
+        ->assertSessionHasNoErrors();
+    expect($tarea->bitacoras()->count())->toBe(21);
+});
+
+test('task log writes are throttled for the authenticated user', function () {
+    $tarea = crearTarea($this->user);
+    $this->actingAs($this->user);
+    foreach (range(1, 10) as $numero) {
+        $this->postJson(route('tareas.bitacora.store', $tarea), ['nota' => 'Nota '.$numero])->assertRedirect();
+    }
+    $this->postJson(route('tareas.bitacora.store', $tarea), ['nota' => 'Excedida'])->assertTooManyRequests();
+    expect($tarea->bitacoras()->count())->toBe(10);
 });

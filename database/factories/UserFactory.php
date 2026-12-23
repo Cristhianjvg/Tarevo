@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    protected $model = User::class;
+
     /**
      * The current password being used by the factory.
      */

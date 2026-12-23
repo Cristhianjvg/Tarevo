@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
@@ -58,7 +58,7 @@ test('a supervisor can add a person without a user', function () {
         ->cargo->toBe('Auxiliar de Mantenimiento')
         ->telefono->toBe('0991234567')
         ->activo->toBeTrue()
-        ->and($persona->usuario)->toBeNull();
+        ->and(User::where('personal_id', $persona->id)->exists())->toBeFalse();
 });
 
 test('a person needs a name', function () {
@@ -83,10 +83,10 @@ test('a supervisor cannot deactivate themselves', function () {
     $supervisor = User::factory()->supervisor()->create();
 
     $this->actingAs($supervisor)
-        ->put(route('personal.update', $supervisor->personal), ['nombre' => $supervisor->nombre])
+        ->put(route('personal.update', $supervisor->personal_id), ['nombre' => $supervisor->nombre])
         ->assertSessionHasErrors(['activo' => 'No puedes desactivarte a ti mismo.']);
 
-    expect($supervisor->personal->fresh()->activo)->toBeTrue();
+    expect(Personal::findOrFail($supervisor->personal_id)->activo)->toBeTrue();
 });
 
 test('a person without a user can be deleted', function () {
@@ -104,7 +104,7 @@ test('a person with a user cannot be deleted', function () {
     $usuario = User::factory()->create();
 
     $this->actingAs(User::factory()->supervisor()->create())
-        ->delete(route('personal.destroy', $usuario->personal))
+        ->delete(route('personal.destroy', $usuario->personal_id))
         ->assertSessionHas('error', 'No se puede eliminar: la persona tiene un usuario. Elimina primero su usuario.');
 
     expect(Personal::find($usuario->personal_id))->not->toBeNull();
@@ -114,7 +114,7 @@ test('a person with routines cannot be deleted', function () {
     $rutina = Rutina::factory()->create();
 
     $this->actingAs(User::factory()->supervisor()->create())
-        ->delete(route('personal.destroy', $rutina->responsable))
+        ->delete(route('personal.destroy', $rutina->asignada_a_personal_id))
         ->assertSessionHas('error', 'No se puede eliminar: la persona tiene rutinas asignadas. Puedes desactivarla.');
 
     expect(Personal::find($rutina->asignada_a_personal_id))->not->toBeNull();

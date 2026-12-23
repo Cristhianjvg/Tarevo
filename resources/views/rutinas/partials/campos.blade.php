@@ -70,7 +70,7 @@
         <div class="sw-field">
             <label class="sw-label" for="{{ $p }}prioridad">Prioridad</label>
             <select class="sw-select @if ($reabrir) @error('prioridad') sw-error @enderror @endif" id="{{ $p }}prioridad" name="prioridad" required>
-                @foreach (\App\Models\Tarea::PRIORIDADES as $clave => $etiqueta)
+                @foreach (\App\Modules\Operaciones\Models\Tarea::PRIORIDADES as $clave => $etiqueta)
                     <option value="{{ $clave }}" @selected($valor('prioridad', 'media') === $clave)>{{ $etiqueta }}</option>
                 @endforeach
             </select>
@@ -92,7 +92,7 @@
         <div class="sw-field">
             <label class="sw-label" for="{{ $p }}frecuencia">Frecuencia</label>
             <select class="sw-select @if ($reabrir) @error('frecuencia') sw-error @enderror @endif" id="{{ $p }}frecuencia" name="frecuencia" required>
-                @foreach (\App\Models\Rutina::FRECUENCIAS as $clave => $etiqueta)
+                @foreach (\App\Modules\Operaciones\Models\Rutina::FRECUENCIAS as $clave => $etiqueta)
                     <option value="{{ $clave }}" @selected($valor('frecuencia', 'diaria') === $clave)>{{ $etiqueta }}</option>
                 @endforeach
             </select>
@@ -125,7 +125,7 @@
 <div class="sw-field" data-frecuencias="diaria semanal">
     <span class="sw-label">Días de la semana</span>
     <div class="sw-d-flex sw-flex-wrap sw-gap-3">
-        @foreach (\App\Models\Rutina::DIAS_SEMANA as $numero => $dia)
+        @foreach (\App\Modules\Operaciones\Models\Rutina::DIAS_SEMANA as $numero => $dia)
             <label>
                 <input type="checkbox" class="sw-checkbox-input" name="dias_semana[]" value="{{ $numero }}" @checked(in_array($numero, $diasElegidos, true))>
                 {{ $dia }}

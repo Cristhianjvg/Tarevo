@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Personal\Models\Personal;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -21,7 +21,7 @@ test('only supervisors can manage users', function (string $rol) {
 })->with(['sin rol', 'encargado_operativo']);
 
 test('the users page lists the users and offers only staff without a user', function () {
-    $conUsuario = User::factory()->for(Personal::factory()->state(['nombre' => 'Ana Torres']))->create();
+    $conUsuario = User::factory()->state(['personal_id' => Personal::factory()->state(['nombre' => 'Ana Torres'])])->create();
     Personal::factory()->create(['nombre' => 'Klever Jiménez']);
     Personal::factory()->inactivo()->create(['nombre' => 'Persona Retirada']);
 
@@ -51,7 +51,7 @@ test('a supervisor can give a person a user with several roles', function () {
         ->assertRedirect(route('usuarios.index'))
         ->assertSessionHas('success', 'Usuario creado exitosamente.');
 
-    $usuario = $fabian->usuario;
+    $usuario = User::where('personal_id', $fabian->id)->sole();
     expect($usuario)
         ->username->toBe('fabian')
         ->nombre->toBe('Fabian')
@@ -183,4 +183,46 @@ test('a user is not saved if attaching the roles fails', function () {
         ])->assertInternalServerError();
 
     $this->assertDatabaseMissing('users', ['personal_id' => $personal->id]);
+});
+
+test('the public personal directory preserves user name ordering across pages', function () {
+    $supervisor = User::factory()->supervisor()->create([
+        'personal_id' => Personal::factory()->create(['nombre' => 'Zzz Supervisor'])->id,
+    ]);
+    for ($numero = 16; $numero >= 1; $numero--) {
+        User::factory()->create([
+            'personal_id' => Personal::factory()->create(['nombre' => sprintf('Persona %02d', $numero)])->id,
+        ]);
+    }
+
+    $this->actingAs($supervisor)->get(route('usuarios.index'))
+        ->assertOk()
+        ->assertSeeInOrder(['Persona 01', 'Persona 15'])
+        ->assertDontSee('Persona 16');
+    $this->get(route('usuarios.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSeeInOrder(['Persona 16', 'Zzz Supervisor'])
+        ->assertDontSee('Persona 15');
+});
+
+test('supervisor password reset revokes established sessions and remember tokens', function () {
+    $usuario = User::factory()->encargadoOperativo()->create();
+    $supervisor = User::factory()->supervisor()->create();
+    $tokenAnterior = $usuario->remember_token;
+    $hashAnterior = $usuario->password;
+
+    $this->actingAs($supervisor)->put(route('usuarios.update', $usuario), [
+        'username' => $usuario->username,
+        'email' => $usuario->email,
+        'roles' => $usuario->roles()->pluck('roles.id')->all(),
+        'password' => 'nueva-clave-segura',
+        'password_confirmation' => 'nueva-clave-segura',
+    ])->assertSessionHasNoErrors();
+
+    expect($usuario->fresh()->remember_token)->not->toBe($tokenAnterior);
+    expect(Hash::check('nueva-clave-segura', $usuario->fresh()->password))->toBeTrue();
+
+    $this->actingAs($usuario->fresh())->withSession(['password_hash_web' => $hashAnterior])
+        ->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->assertGuest();
 });

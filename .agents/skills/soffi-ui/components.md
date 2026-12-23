@@ -2777,6 +2777,24 @@ Flujo de pasos. Marcar paso actual con `.is-active`, pasos terminados con
 </ol>
 ```
 
+Para pasos informativos que no registran avance (instrucciones, "flujo
+sugerido"), agregar `.sw-stepper-guide`: marcadores en primario y conector
+tenue. No combinar con `.is-active` ni `.is-complete`, y no simular esos
+estados para darle color a una guía.
+
+```html
+<ol class="sw-stepper sw-stepper-vertical sw-stepper-guide" aria-label="Flujo sugerido">
+    <li class="sw-step"><span class="sw-step-marker">1</span><span class="sw-step-content"><strong class="sw-step-title">Revisar empleados</strong><span class="sw-step-description">Validar datos activos.</span></span></li>
+</ol>
+```
+
+El conector lo dibuja el componente (`::after` de cada paso menos el último):
+no agregar líneas ni separadores a mano. En horizontal ocupa el espacio libre
+después del texto y se oculta por debajo de 768px; en vertical va centrado bajo
+el marcador y crece con títulos o descripciones de varias líneas. `.is-complete`
+se pinta con el acento de marca (`--a`, con el check en `--ac`), `.is-active` con
+el primario (`--p`).
+
 ## Impresión — `.sw-print-*`
 
 En impresión se ocultan topbar, sidebar, footer y `.sw-print-hide`. Mostrar

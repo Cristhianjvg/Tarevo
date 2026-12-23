@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Personal;
-use App\Models\Rol;
-use App\Models\User;
+use App\Modules\Configuracion\Models\Rol;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Personal\Models\Personal;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 

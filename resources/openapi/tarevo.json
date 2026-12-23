@@ -1,0 +1,659 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tarevo — prueba HTTP",
+    "version": "1.0.0",
+    "description": "Prueba de contratos HTTP con sesiones Laravel. En el mismo navegador se conservan las cookies. Primero consulta GET /sesion, después inicia sesión con POST /sesion y consulta GET /tareas. Los POST y DELETE requieren X-CSRF-TOKEN. Tras iniciar sesión el token CSRF cambia. No es autenticación por Bearer ni una API de integración entre servidores. El listado expone solo tareas asignadas al usuario autenticado, incluso si es supervisor. Las fechas se interpretan en la zona horaria de la aplicación (actualmente UTC). En Swagger UI el token CSRF se obtiene automáticamente antes de POST y DELETE. Pulsa Try it out y Execute. La documentación está disponible solo en local/testing."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Misma aplicación y origen"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Sesión"
+    },
+    {
+      "name": "Tareas"
+    }
+  ],
+  "paths": {
+    "/sesion": {
+      "get": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "1. Obtener sesión y token CSRF",
+        "operationId": "obtenerSesion",
+        "responses": {
+          "200": {
+            "description": "Sesión actual; no revela credenciales.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sesion"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "2. Iniciar sesión",
+        "operationId": "iniciarSesion",
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "description": "Usa una cuenta existente. La respuesta rota el token CSRF. Si ya tienes sesión, devuelve 409 sin cambiar de cuenta; consulta GET /sesion o cierra sesión primero.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión iniciada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ya tienes sesión iniciada. Cierra sesión antes de acceder con otra cuenta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "419": {
+            "description": "Sesión o CSRF inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos inválidos, credenciales incorrectas o bloqueo temporal de intentos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sesión"
+        ],
+        "summary": "4. Cerrar sesión",
+        "operationId": "cerrarSesion",
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sesión cerrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Debes iniciar sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "419": {
+            "description": "Sesión o CSRF inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tareas": {
+      "get": {
+        "tags": [
+          "Tareas"
+        ],
+        "summary": "3. Consultar mis tareas",
+        "operationId": "listarMisTareas",
+        "description": "Requiere la cookie de sesión. Por defecto consulta hoy. sin_fecha=1 consulta tareas sin programación y tiene prioridad sobre fecha. No acepta seleccionar otra persona. La página contiene como máximo 15 registros.",
+        "parameters": [
+          {
+            "name": "fecha",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Día en formato AAAA-MM-DD."
+          },
+          {
+            "name": "sin_fecha",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            },
+            "description": "1: solo tareas sin fecha."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado paginado de tareas propias.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tareas"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Debes iniciar sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Filtro inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tareas/{tarea}": {
+      "get": {
+        "tags": [
+          "Tareas"
+        ],
+        "operationId": "consultarMiTarea",
+        "summary": "Consultar una tarea propia",
+        "description": "Sesión de navegador obligatoria. Solo la persona asignada puede consultar la tarea, incluso siendo supervisor. Una tarea ajena, sin asignar o inexistente responde 404. No aplica filtros de fecha del listado.",
+        "parameters": [
+          {
+            "name": "tarea",
+            "in": "path",
+            "required": true,
+            "example": 1,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tarea asignada al usuario autenticado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Tarea"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Debes iniciar sesión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tarea no disponible para esta persona o identificador inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones: máximo 60 por minuto en este grupo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "description": "Token de la sesión actual. Swagger UI puede enviarlo automáticamente; las cookies las conserva el navegador."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "message",
+          "errors"
+        ]
+      },
+      "Sesion": {
+        "type": "object",
+        "properties": {
+          "autenticado": {
+            "type": "boolean"
+          },
+          "csrf_token": {
+            "type": "string"
+          },
+          "usuario": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nombre": {
+                "type": "string",
+                "nullable": true
+              },
+              "personal_id": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "nombre",
+              "personal_id"
+            ]
+          }
+        },
+        "required": [
+          "autenticado",
+          "csrf_token",
+          "usuario"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nombre": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ]
+          },
+          "csrf_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "csrf_token"
+        ]
+      },
+      "Tarea": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string",
+            "nullable": true
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "en_progreso",
+              "completada",
+              "cancelada"
+            ]
+          },
+          "prioridad": {
+            "type": "string",
+            "enum": [
+              "alta",
+              "media",
+              "baja"
+            ]
+          },
+          "duracion_minutos": {
+            "type": "integer",
+            "nullable": true
+          },
+          "programada_para": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "realizada_en": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "instalacion": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ]
+          },
+          "tipo_tarea": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nombre": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "nombre"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "descripcion",
+          "estado",
+          "prioridad",
+          "duracion_minutos",
+          "programada_para",
+          "realizada_en",
+          "instalacion",
+          "tipo_tarea"
+        ]
+      },
+      "Tareas": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tarea"
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "type": "string"
+              },
+              "last": {
+                "type": "string"
+              },
+              "prev": {
+                "type": "string",
+                "nullable": true
+              },
+              "next": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "first",
+              "last",
+              "prev",
+              "next"
+            ]
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "current_page": {
+                "type": "integer"
+              },
+              "last_page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer",
+                "example": 15
+              },
+              "total": {
+                "type": "integer"
+              },
+              "from": {
+                "type": "integer",
+                "nullable": true
+              },
+              "to": {
+                "type": "integer",
+                "nullable": true
+              },
+              "path": {
+                "type": "string"
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "label",
+                    "active"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "current_page",
+              "last_page",
+              "per_page",
+              "total",
+              "from",
+              "to",
+              "path",
+              "links"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "links",
+          "meta"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
 
 return [
 

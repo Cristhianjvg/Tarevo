@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Tarea;
-use App\Models\TipoTarea;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Tarea;
+use App\Modules\Operaciones\Models\TipoTarea;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

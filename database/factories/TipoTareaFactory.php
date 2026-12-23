@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\TipoTarea;
+use App\Modules\Operaciones\Models\TipoTarea;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class TipoTareaFactory extends Factory
 {
+    protected $model = TipoTarea::class;
+
     /**
      * Define the model's default state.
      *

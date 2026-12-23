@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Instalacion;
-use App\Models\Personal;
-use App\Models\Rutina;
-use App\Models\User;
+use App\Modules\Configuracion\Models\User;
+use App\Modules\Operaciones\Models\Instalacion;
+use App\Modules\Operaciones\Models\Rutina;
+use App\Modules\Personal\Models\Personal;
 use Database\Seeders\CronogramaSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Env;
@@ -38,8 +38,8 @@ test('it loads the staff, the only user and the 28 routines of the schedule', fu
 test('it splits the routines among the four workers as in the sheet', function () {
     $this->seed(CronogramaSeeder::class);
 
-    $rutinasPorPersona = Rutina::with('responsable')->get()
-        ->countBy(fn (Rutina $rutina): string => $rutina->responsable->nombre)
+    $rutinasPorPersona = Rutina::all()
+        ->countBy(fn (Rutina $rutina): string => Personal::findOrFail($rutina->asignada_a_personal_id)->nombre)
         ->sortKeys()
         ->all();
 

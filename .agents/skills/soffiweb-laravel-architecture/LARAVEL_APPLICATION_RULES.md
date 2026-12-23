@@ -4,7 +4,7 @@
 
 - Controllers should not build large query trees.
 - Query composition belongs in Service, query scope, or dedicated query method.
-- Always filter early by tenant and required business constraints.
+- Where tenant isolation exists, filter early with trusted tenant context and business constraints. Do not invent tenancy.
 - Prefer `select()` when the table is wide and the screen/report uses a subset of columns.
 - Prefer `with()` for known relations to avoid N+1.
 - Use `withCount()` when only counts are needed.
@@ -112,3 +112,12 @@ return DB::transaction(function () use ($data) {
 - Multi-write use case: transaction.
 - Read-only report: no transaction.
 - Module-owned export: `resources/views/{module}/pdf` or `excel`.
+
+## Shared use cases and concurrency
+
+- The use case owns its atomic unit; make participation in a caller transaction explicit. Do not open transactions mechanically for every single write.
+- Validate input first; check invariants dependent on concurrent state inside the protected section.
+- Retried callbacks must not repeat external effects. Keep HTTP, file work and document generation outside them.
+- afterCommit prevents premature execution but does not guarantee delivery after a crash. Add durability mechanisms only for demonstrated requirements.
+- For retryable operations define identity, repeated results and concurrent behavior; test on the target database when locking matters.
+- Shared business rules belong outside FormRequest so commands and jobs apply them too. Each adapter enforces its applicable authorization and trust boundary.

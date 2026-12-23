@@ -1,6 +1,6 @@
 ---
 name: soffiweb-pdf
-description: "Use for any PDF report generation in SoffiWeb projects. Triggers when creating or modifying blade templates rendered with dompdf (barryvdh/laravel-dompdf): simple listings, grouped reports, financial statements, actas, or any institutional printable document. Enforces larger print-safe margins, standard header (logo / title+company+address / date+time), footer branding, direct CSS values, and controller-driven pagination via canvas->page_text()."
+description: "Use for any PDF report generation in SoffiWeb projects. Triggers when creating or modifying blade templates rendered with dompdf (barryvdh/laravel-dompdf): simple listings, grouped reports, financial statements, actas, or any institutional printable document. Enforces larger print-safe margins, standard header (logo / title+company+address), footer branding, direct CSS values, and controller-driven pagination via canvas->page_text()."
 license: MIT
 metadata:
     author: soffiweb
@@ -117,7 +117,7 @@ body {
 
 /* HEADER FIJO
    Geometría: top:-70px + height:66px caben dentro del margin-top:92px
-   Columnas: logo 20% | centro 56% | meta 24%
+   Columnas: logo 20% | centro 56% | espacio 24%
    El centro muestra: nombre del reporte (bold, primary) + empresa debajo (muted).
    La razón social puede ocupar hasta 2 líneas; la dirección se mantiene en 1.
    Si se usa 2 líneas para empresa, dejar aire vertical extra real en header y page margin-top.
@@ -185,19 +185,8 @@ body {
     max-width: 100%;
 }
 
-.header-meta {
+.header-spacer {
     width: 24%;
-    text-align: right;
-    vertical-align: middle;
-    font-size: 8px;
-    color: #6b7280;
-    padding-left: 10px;
-}
-.header-meta .meta-line {
-    margin-bottom: 1px;
-}
-.header-meta .meta-line strong {
-    color: #303237;
 }
 
 /* Para evitar que razonsocial o direccion rompan el layout del header,
@@ -208,7 +197,7 @@ body {
 */
 
 /* FOOTER FIJO
-   Tres zonas: izquierda vacía | centro SOFFICON - SOFFIWEB | derecha reservada para paginación.
+   Tres zonas: izquierda vacía | centro TAREVO · SOFFIWEB | derecha reservada para paginación.
    La paginación se agrega desde el controller con canvas->page_text().
    Si existe impresión de usuario en el pie izquierdo, dejarla comentada.
 */
@@ -444,24 +433,20 @@ body {
             <div class="pdf-empresa">{{ $empresa?->razonsocial ?? '' }}</div>
             <div class="pdf-direccion">{{ $empresa?->direccionmatriz ?? '' }}</div>
         </td>
-        <td class="header-meta">
-            {{-- <div class="meta-line"><strong>Usuario:</strong> {{ $usuarioReporte ?? auth()->user()?->name ?? '—' }}</div> --}}
-            <div class="meta-line"><strong>Fecha:</strong> {{ now()->format('d/m/Y') }}</div>
-            <div class="meta-line"><strong>Hora:</strong>  {{ now()->format('H:i') }}</div>
-        </td>
+        <td class="header-spacer"></td>
     </tr></table>
 </div>
 
 {{--
     FOOTER — estructura fija. No modificar.
     · Izquierda : vacío (reservado)
-    · Centro    : SOFFICON - SOFFIWEB  (separador -)
+    · Centro    : TAREVO · SOFFIWEB  (separador ·)
     · Derecha   : vacío en el blade; la paginación se agrega desde el controller
 --}}
 <div class="footer">
     <table class="footer-table"><tr>
         <td class="footer-left"></td>
-        <td class="footer-center">SOFFICON &nbsp;-&nbsp; SOFFIWEB</td>
+        <td class="footer-center">TAREVO &nbsp;·&nbsp; SOFFIWEB</td>
         <td class="footer-right"></td>
     </tr></table>
 </div>
@@ -745,6 +730,8 @@ public function exportarPdf()
 
 ## Reglas inamovibles
 
+Omitir la fecha y la hora de emisión en todos los reportes PDF, incluso en la cabecera y el pie. Conservar las fechas que forman parte de los datos del reporte, como el período de nómina o la fecha de una transacción.
+
 1. `DejaVu Sans` — nunca Inter ni Google Fonts.
 2. Usar valores directos en el mismo blade PDF — nunca `var(...)`, nunca `_pdf-vars`, nunca `oklch()`, `color-mix()`, `--brd`, `--sh-*`.
 3. Logo con `storage_path()` absoluto — nunca `asset()` ni `Storage::url()`.
@@ -759,8 +746,8 @@ public function exportarPdf()
 ## Checklist de entrega
 
 - [ ] Fuente DejaVu Sans en body
-- [ ] Header con logo (`storage_path`), razón social, fecha/hora
-- [ ] Footer con `SOFFICON - SOFFIWEB`
+- [ ] Header con logo (`storage_path`), razón social y dirección
+- [ ] Footer con `TAREVO · SOFFIWEB`
 - [ ] `footer-right` vacío en el blade
 - [ ] `thead` con `display: table-header-group`
 - [ ] Anchos de columna suman 100%

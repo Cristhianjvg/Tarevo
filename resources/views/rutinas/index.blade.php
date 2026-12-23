@@ -56,7 +56,7 @@
                                 <div class="sw-text-stack">
                                     <span class="sw-table-title">{{ $rutina->nombre }}</span>
                                     <span class="sw-table-subtitle">
-                                        <span class="sw-badge {{ $coloresPrioridad[$rutina->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Models\Tarea::PRIORIDADES[$rutina->prioridad] ?? $rutina->prioridad }}</span>
+                                        <span class="sw-badge {{ $coloresPrioridad[$rutina->prioridad] ?? 'sw-badge-secondary' }}">{{ \App\Modules\Operaciones\Models\Tarea::PRIORIDADES[$rutina->prioridad] ?? $rutina->prioridad }}</span>
                                         {{ $rutina->instalacion->nombre }} · {{ $rutina->tipoTarea->nombre }}
                                     </span>
                                 </div>
@@ -202,7 +202,7 @@
                 document.getElementById('tarea_rutina_action').value = btn.dataset.action;
                 document.getElementById('tarea_rutina_nombre').value = btn.dataset.nombre;
                 document.getElementById('tareaDeRutinaNombre').textContent = btn.dataset.nombre;
-                document.getElementById('tarea_rutina_fecha').value = '';
+                document.getElementById('tarea_rutina_fecha').value = formulario.dataset.fechaHoy;
                 document.getElementById('tarea_rutina_hora').value = btn.dataset.hora;
                 formulario.querySelectorAll('.sw-hint-error').forEach(function (mensaje) { mensaje.remove(); });
                 formulario.querySelectorAll('.sw-error').forEach(function (campo) { campo.classList.remove('sw-error'); });
